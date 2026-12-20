@@ -23,6 +23,7 @@ def test_flow():
         AttributeDefinitions=[{"AttributeName":"incident","AttributeType":"S"}])
     s3=boto3.client("s3")
     s3.create_bucket(Bucket="drishti-replay")
+    assert request("timeline",{"frames":[.85,.9]})["points"][-1]["phase"]=="SUSTAINED"
     r=request("review",{})
     real=boto3.client
     polly=Mock()
@@ -41,3 +42,4 @@ def test_flow():
 
 if __name__=="__main__":
     test_flow()
+

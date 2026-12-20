@@ -77,6 +77,12 @@ Resources:
                 Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}'
           - !Ref AWS::NoValue
       Events:
+        Timeline:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ReviewAPI
+            Method: POST
+            Path: /v1/timeline
         Review:
           Type: HttpApi
           Properties:
@@ -94,3 +100,4 @@ Outputs:
     Value: !Sub 'https://${ReviewAPI}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
   Bucket:
     Value: !Ref Audio
+

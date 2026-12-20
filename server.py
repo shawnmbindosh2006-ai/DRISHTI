@@ -11,6 +11,9 @@ origins={f"http://{host}:{port}" for host in ["localhost","127.0.0.1"] for port 
 
 
 def execute(path,data):
+    if path=="/v1/timeline":
+        from timeline import timeline
+        return timeline(data)
     if path=="/v1/review":
         row=review(data)
         with mutex:
@@ -73,3 +76,4 @@ class API(BaseHTTPRequestHandler):
 if __name__=="__main__":
     print("DRISHTI lab   http://127.0.0.1:8765",flush=True)
     ThreadingHTTPServer(("127.0.0.1",8765),API).serve_forever()
+

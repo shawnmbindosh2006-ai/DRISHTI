@@ -1,4 +1,4 @@
-# DRISHTI
+# DRISHTI · Arctic_FROGs
 **Winter fog visibility review for school bus dispatchers** · WeMakeDevs × AWS Winter Hacks 2026
 
 [![Test and build](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/workflows/check.yml/badge.svg)](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions) · [Browser demo](DRISHTI.html) · [Transport handoff](HANDOFF.md) · [AWS runbook](AWS.md) · [Model notes](VISION.md)
@@ -24,6 +24,9 @@ python server.py
 
 Open http://127.0.0.1:8765. The server computes the features and classification on every request. The HTTP lab uses synthetic images and an in-memory incident store. The [contract](contract.json) includes an example request, tool trace and response. To run checks use `python -m unittest -v`. Rebuild the on-device lab with `python export_live.py`. For a separate 25-scenario replay, run `python export_demo.py` and open runs/replay.html.
 
+## Does the signal persist?
+POST /v1/timeline with {"frames":[0.1,0.65,0.85,"blocked",0.1,0.1,0.1]}. The first warning appears immediately. Two successive elevated samples mark sustained degradation. Missing evidence interrupts the streak but cannot erase a latched warning. Three consecutive low-attenuation frames reset the diagnostic marker. These are unvalidated demo settings. The timeline never authorizes dispatch.
+
 ## How the decision works
 
 | Stage | Actual implementation |
@@ -47,4 +50,5 @@ The working demonstration uses simulated routes, gradient bands rather than iden
 - Research inspiration — [Clear2Fog](https://arxiv.org/abs/2605.12608) and [Hybrid Contrast-Aware Fog Detection](https://diglib.eg.org/items/ed91e29c-e637-4311-8f65-3b7ea278f6cb). Our implementation uses gradient projection and a small MLP. We did not reproduce either full research system.
 - Libraries and tools — NumPy, Pillow, PyTorch, ONNX Runtime, AWS SAM, Boto3, AWS Lambda Powertools, Moto and Playwright. See [attribution](CREDITS.md).
 - AI coding and research assistance to date — OpenAI Codex and ChatGPT. Add other assistants actually used by collaborators before submitting.
+
 

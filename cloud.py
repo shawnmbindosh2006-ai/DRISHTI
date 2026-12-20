@@ -16,6 +16,9 @@ metrics=Metrics(namespace="Drishti",service="review")
 
 def handle(path,data):
     table=boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+    if path=="/v1/timeline":
+        from timeline import timeline
+        return timeline(data)
     if path=="/v1/review":
         model=os.getenv("MODEL_ID","")
         client=None
@@ -83,3 +86,4 @@ def handler(event,context):
         result,status={"error":"AWS dependency unavailable"},503
     return {"statusCode":status,"headers":{"Content-Type":"application/json","Cache-Control":"no-store"},
             "body":json.dumps(result)}
+
