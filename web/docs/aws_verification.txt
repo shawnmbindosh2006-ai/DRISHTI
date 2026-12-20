@@ -1,0 +1,25 @@
+$ python package_lambda.py
+
+$ sam validate --lint --region us-east-1
+/home/claude/DRISHTI/template.yaml is a valid SAM Template
+
+$ python aws_check.py   # Moto-emulated DynamoDB + S3, Polly stubbed
+{"level":"INFO","location":"handle:34","message":"review","timestamp":"2026-12-20 18:03:43,052+0530","service":"margdrishti","incident":"45df81555dee478b94f7a80ba1f43c2f","verdict":"RED","planner":"local-policy"}
+{"_aws":{"Timestamp":1797770023052,"CloudWatchMetrics":[{"Namespace":"MargDrishti","Dimensions":[["service"]],"Metrics":[{"Name":"ReviewRED","Unit":"Count"}]}]},"service":"review","ReviewRED":[1.0]}
+{"level":"INFO","location":"handle:70","message":"preview","timestamp":"2026-12-20 18:03:43,077+0530","service":"margdrishti","incident":"45df81555dee478b94f7a80ba1f43c2f","audio":true}
+{"_aws":{"Timestamp":1797770023077,"CloudWatchMetrics":[{"Namespace":"MargDrishti","Dimensions":[["service"]],"Metrics":[{"Name":"PreviewRequests","Unit":"Count"}]}]},"service":"review","PreviewRequests":[1.0]}
+{"level":"INFO","location":"handle:70","message":"preview","timestamp":"2026-12-20 18:03:43,091+0530","service":"margdrishti","incident":"45df81555dee478b94f7a80ba1f43c2f","audio":true}
+{"_aws":{"Timestamp":1797770023091,"CloudWatchMetrics":[{"Namespace":"MargDrishti","Dimensions":[["service"]],"Metrics":[{"Name":"PreviewRequests","Unit":"Count"}]}]},"service":"review","PreviewRequests":[1.0]}
+{"level":"INFO","location":"handle:34","message":"review","timestamp":"2026-12-20 18:03:43,106+0530","service":"margdrishti","incident":"2947878dc00a4e2ba3301f92674a9927","verdict":"UNKNOWN","planner":"local-policy"}
+{"_aws":{"Timestamp":1797770023106,"CloudWatchMetrics":[{"Namespace":"MargDrishti","Dimensions":[["service"]],"Metrics":[{"Name":"ReviewUNKNOWN","Unit":"Count"}]}]},"service":"review","ReviewUNKNOWN":[1.0]}
+PASS: review, conditional approval, private audio stub, retry, conflict, covered lens
+
+$ sam build
+Build Succeeded
+Built Artifacts  : .aws-sam/build
+Built Template   : .aws-sam/build/template.yaml
+
+$ python -m unittest -q
+Ran 21 tests in 2.773s
+
+OK

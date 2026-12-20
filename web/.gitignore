@@ -8,3 +8,4 @@ playwright-report/
 
 # The repo root ignores data/ (private camera frames). This folder is source code.
 !src/data/
+public/_awsterm.html
