@@ -1,0 +1,126 @@
+"""Fixed camera visibility evidence. All depths are unitless, near to far."""
+from functools import lru_cache
+import json
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
+
+ROOT = Path(__file__).parent
+SIZE = (320, 180)
+
+
+def fixture(seed=0):
+    """A small procedural road with three roadside markers and known scene layers."""
+    rng = np.random.default_rng(seed)
+    sky = Image.new("RGB", SIZE, (171, 198, 218))
+    z = Image.new("L", SIZE, 255)
+    pen, layers = ImageDraw.Draw(sky), ImageDraw.Draw(z)
+    for x in range(0, 320, 13):
+        y = int(rng.integers(46, 83))
+        pen.rectangle((x, y, x+12, 92), fill=(88, 112, int(rng.integers(100, 147))))
+        layers.rectangle((x, y, x+12, 92), fill=220)
+        for j in range(y+3, 85, 7):
+            pen.line((x+2,j,x+8,j), fill=(177,190,196), width=2)
+    pen.rectangle((0, 90, 320, 180), fill=(107, 129, 98))
+    pen.polygon([(150,90),(170,90),(295,180),(25,180)], fill=(65,75,82))
+    for y in range(90,180):
+        layers.line((0,y,320,y),fill=int(20+193*np.exp(-(y-90)/25)))
+    for y in (94,101,116,145):
+        pen.line((160,y,160,y+max(2,(y-90)//3)),fill="white",width=1+(y-90)//18)
+    for x,y,w,d in [(189,96,9,205),(100,113,16,120),(276,156,27,46)]:
+        h = y-3*w
+        for p in (pen,layers):
+            p.rectangle((x-2,h,x+2,y),fill=d if p==layers else "#263341")
+            p.rectangle((x-w,h-w,x+w,h+w),fill=d if p==layers else "#faf5db")
+        pen.rectangle((x-w,h-w,x+w,h+w),outline="#222f3c",width=2)
+        pen.polygon([(x-w+3,h+3),(x,h-w+3),(x+w-3,h+3)],fill="#a83d29")
+    return sky, np.asarray(z,dtype=float)/255
+
+
+def reference(path, depth_path):
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB").resize(SIZE)
+    depth = np.load(depth_path, allow_pickle=False)
+    if depth.ndim != 2 or not np.isfinite(depth).all():
+        raise ValueError("Expected a finite 2D depth map")
+    d = np.asarray(Image.fromarray(depth.astype("float32")).resize(SIZE))
+    lo, hi = np.percentile(d,[2,98])
+    if hi <= lo:
+        raise ValueError("Depth has no variation")
+    return im, np.clip((d-lo)/(hi-lo),0,1)
+
+
+def fog(image, depth, density, air=226):
+    t = np.exp(-3.2 * density * depth)[..., None]
+    return Image.fromarray(np.clip(np.asarray(image)*t+air*(1-t),0,255).astype("uint8"))
+
+
+def gradients(image):
+    a = np.asarray(image.convert("L"), dtype=float)
+    return np.stack([np.diff(a,axis=0,append=a[-1:]),np.diff(a,axis=1,append=a[:,-1:])],-1)
+
+
+class Evidence:
+    def __init__(self, ref, depth):
+        self.base = gradients(ref)
+        strength = np.linalg.norm(self.base,axis=-1)
+        # Suppress depth discontinuities so fog boundaries don't become new edges.
+        flat = np.maximum(*map(np.abs,np.gradient(depth))) < .045
+        self.groups = []
+        for lo,hi in [(0,.32),(.32,.65),(.65,1.01)]:
+            mask = (depth>=lo) & (depth<hi) & (strength>14) & flat
+            if mask.sum()<15:
+                raise ValueError("Insufficient textured features across depth bands")
+            self.groups.append(mask)
+
+    def measure(self, frame):
+        a = np.asarray(frame.convert("L"),dtype=float)
+        if a.std()<3 or a.mean()<12 or a.mean()>249:
+            return None, "uniform or obscured lens"
+        g = gradients(frame)
+        ratios = []
+        for mask in self.groups:
+            v,w = self.base[mask],g[mask]
+            ratios.append(float(np.clip(np.median((v*w).sum(1)/(v*v).sum(1)),0,1.3)))
+        if ratios[0]<.18:
+            return None, "near features missing or misaligned"
+        if max(ratios)-min(ratios)<.1 and max(ratios)<.73:
+            return None, "uniform loss of contrast"
+        if ratios[2]>ratios[0]+.19 or ratios[1]>ratios[0]+.19:
+            return None, "inconsistent depth evidence"
+        return ratios, "usable"
+
+
+@lru_cache(maxsize=1)
+def weights(path):
+    return json.loads(path.read_text())
+
+
+def classify(values,model):
+    m = weights(model)
+    x = (np.array(values)-m["mean"])/m["std"]
+    h = np.tanh(x @ np.array(m["w1"]).T + m["b1"])
+    logits = h @ np.array(m["w2"]).T + m["b2"]
+    return m["classes"][int(logits.argmax())]
+
+
+def assess(ref,depth,frame,age=0,model=ROOT/"model.json"):
+    if age>90:
+        return "UNKNOWN", [], "stale frame"
+    try:
+        values, reason = Evidence(ref,depth).measure(frame)
+    except ValueError as e:
+        return "UNKNOWN", [], str(e)
+    if values is None:
+        return "UNKNOWN", [], reason
+    return classify(values,model), [round(v,3) for v in values], reason
+
+
+def simulate(ref,depth,scenario,density):
+    if scenario=="blocked":
+        return Image.new("RGB",SIZE,"black")
+    if scenario=="blur":
+        return ref.filter(ImageFilter.GaussianBlur(6))
+    if scenario=="fog":
+        return fog(ref,depth,density)
+    return ref.copy()
+
