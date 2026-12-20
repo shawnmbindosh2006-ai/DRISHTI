@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as p:
     browser=p.chromium.launch()
     page=browser.new_page(viewport={"width":1280,"height":960})
-    page.goto(Path("PARALLAX.html").resolve().as_uri())
+    page.goto(Path("MARGA.html").resolve().as_uri())
     expect(page.locator("#status")).to_have_text("RED")
     page.locator("#depth").click()
     expect(page.locator("#depth")).to_have_attribute("aria-pressed","true")

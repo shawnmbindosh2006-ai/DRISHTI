@@ -1,15 +1,19 @@
-# PARALLAX — final three-hour sprint
+# MARGA — final three-hour sprint
 
 **Goal:** Record a convincing, repeatable demo of spatial road intelligence, backed by honest evidence. Do not imply that synthetic accuracy is real-world performance, that a risk label is a driving clearance, or that a preview was delivered to a parent.
 
-## Parallel ownership
+## Ownership and timeboxes
 
-| Time | Shawn / AI + backend | Surya / frontend (`web/`) | Third teammate / AWS + evidence |
-| --- | --- | --- | --- |
-| 00:00–00:45 | Confirm `/v1/corridor` and exposure correction responses; supply reproducible example and stress evidence | Add corridor intelligence panel using `corridor.json` and `/v1/corridor` | Inspect existing SAM stack, permissions, budget and enabled services; choose authenticated local or live demo path |
-| 00:45–01:30 | Make an explicit demo-safe aligned-camera-pair diagnostic or show the existing CLI with licensed inputs; do not retrain without independent data | Visualize conflicting cameras, missing evidence, and prioritization for one versus two inspections; expose raw retention versus corrected evidence | Run the AWS emulation checks; if an authorized account is ready, perform one signed live review and approval preview. Record verifiable service output |
-| 01:30–02:15 | Produce a concise measured comparison: same synthetic cases, 24 versus 8 errors among 278 scored frames; document abstentions and limitations | Integrate the corridor story into Guided demo; test one failure and recovery workflow at desktop and phone widths | Record architecture and deployment proof (IAM, Lambda, DynamoDB, S3, Polly, CloudWatch, Bedrock only if actually invoked); prepare teardown and fallback |
-| 02:15–03:00 | Freeze API, run backend tests and review the final README | Freeze UI; build, check against the fresh backend and capture screenshots at 1440p | Rehearse the single narrative; prepare screen capture, captions and backup offline HTML |
+Surya owns the implementation sprint across frontend, backend and authorized AWS verification. Shawn studies the project, prepares the pitch and handles the video after the code freeze. Third teammate can assist with AWS evidence if available. Branding is already finished.
+
+| Elapsed | Implementation milestone |
+| --- | --- |
+| 00:00–00:55 | Pull main and integrate `/v1/corridor` with an interactive corridor intelligence panel. Show conflicting camera evidence, missing observations, and one-versus-two inspection budget results using `corridor.json`. Support explicit SAMPLE and LIVE modes. |
+| 00:55–01:40 | Visualize depth, raw retention versus exposure compensation, the actual investigation trace and the paired benchmark. If feasible, show a local aligned-camera pair diagnostic with appropriately licensed images. |
+| 01:40–02:25 | Verify AWS emulation, inspect available authorized AWS services and demonstrate a signed live review/preview only if access and budget are ready. Document genuine service output versus configuration. |
+| 02:25–03:00 | Integrate the corridor story into the Guided demo; polish the 3D experience where time permits; freeze code, run tests and build, verify live local integration, refresh screenshots and push final main/PR. Provide startup commands and limitations to Shawn. |
+
+Push a working checkpoint after each milestone. Do not force-push or overwrite concurrent changes. If AWS access is unavailable, proceed immediately with the emulated path and invest the recovered time in testing and the reviewer journey.
 
 ## Highest-value acceptance criteria
 

@@ -23,8 +23,8 @@ export function TopBar({ onDemo, nav }: { onDemo(): void; nav?: React.ReactNode 
       <div className="flex items-center gap-2.5">
         <Logo size={26} />
         <div className="hidden leading-none min-[420px]:block">
-          <div className="text-[14px] font-bold tracking-[0.16em]">PARALLAX</div>
-          <div className="mt-0.5 hidden text-[10px] whitespace-nowrap text-fg-3 xl:block">Spatial road intelligence</div>
+          <div className="text-[14px] font-bold tracking-[0.16em]">MARGA</div>
+          <div className="mt-0.5 hidden text-[10px] whitespace-nowrap text-fg-3 xl:block">Intelligence for the road ahead</div>
         </div>
       </div>
 

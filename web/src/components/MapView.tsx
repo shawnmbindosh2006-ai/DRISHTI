@@ -362,18 +362,18 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
 
     for (const s of Object.values(STOPS)) {
       const n = document.createElement("div");
-      n.className = "parallax-stop";
+      n.className = "marga-stop";
       n.dataset.stop = s.id;
       n.innerHTML = `<span class="dot"></span><span class="lbl">${s.name}<small>${s.id} · pickup</small></span>`;
       add(n, s.pos, "left");
     }
     const school = document.createElement("div");
-    school.className = "parallax-school";
+    school.className = "marga-school";
     school.innerHTML = `<span class="ic">▲</span><span class="lbl">${SCHOOL.name}<small>School · fictitious</small></span>`;
     add(school, SCHOOL.pos, "left");
 
     const cam = document.createElement("button");
-    cam.className = "parallax-cam";
+    cam.className = "marga-cam";
     cam.setAttribute("aria-label", `Select camera ${CAMERA.id}`);
     cam.innerHTML = `<span class="ring pulse-ring"></span><span class="core"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="tag">${CAMERA.id}</span>`;
     cam.onclick = () => {
@@ -386,19 +386,19 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
 
     for (const s of Object.values(SEGMENTS)) {
       const n = document.createElement("div");
-      n.className = "parallax-seg";
+      n.className = "marga-seg";
       n.dataset.seg = s.id;
       n.textContent = s.id;
       add(n, along(s.coords, s.id === "S1" ? 0.62 : 0.5).p);
     }
     const j = document.createElement("div");
-    j.className = "parallax-junction";
+    j.className = "marga-junction";
     j.title = JUNCTION.name;
     add(j, JUNCTION.pos);
 
     for (const b of BUSES) {
       const n = document.createElement("button");
-      n.className = "parallax-bus";
+      n.className = "marga-bus";
       n.dataset.bus = b.id;
       n.style.setProperty("--bus", b.color);
       n.setAttribute("aria-label", `Focus ${b.id}`);
@@ -457,18 +457,18 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
       focusBus ? 0.25 : 0.9,
     ]);
     map.setPaintProperty("cone", "fill-opacity", cameraSelected ? 0.16 : 0.07);
-    document.querySelectorAll<HTMLElement>(".parallax-bus").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".marga-bus").forEach((n) => {
       n.dataset.affected = affected.includes(n.dataset.bus!) ? (status === "RED" ? "red" : "amber") : "";
       n.dataset.dim = focusBus && focusBus !== n.dataset.bus ? "1" : "";
     });
-    document.querySelectorAll<HTMLElement>(".parallax-seg").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".marga-seg").forEach((n) => {
       n.dataset.state = n.dataset.seg === "S1" ? (unknown ? "unknown" : alert ? status.toLowerCase() : "") : "";
     });
     const exposedStops = new Set(BUSES.filter((b) => affected.includes(b.id)).flatMap((b) => b.stops));
-    document.querySelectorAll<HTMLElement>(".parallax-stop").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".marga-stop").forEach((n) => {
       n.dataset.exposed = exposedStops.has(n.dataset.stop!) ? "1" : "";
     });
-    const cam = document.querySelector<HTMLElement>(".parallax-cam");
+    const cam = document.querySelector<HTMLElement>(".marga-cam");
     if (cam) cam.dataset.status = status.toLowerCase();
   }, [ready, review, status, affected, fogDensity, focusBus, cameraSelected, latched]);
 
@@ -503,7 +503,7 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
   );
   // exposed for demo controller
   useEffect(() => {
-    (window as unknown as { __parallaxMap?: typeof api }).__parallaxMap = api;
+    (window as unknown as { __margaMap?: typeof api }).__margaMap = api;
   }, [api]);
 
   if (!webgl) return <MapFallback review={review} reason="WebGL unavailable" />;

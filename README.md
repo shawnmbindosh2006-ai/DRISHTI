@@ -1,9 +1,9 @@
-# PARALLAX · Arctic_FROGs
-**Spatial road intelligence for low-visibility mobility** · WeMakeDevs × AWS Winter Hacks 2026
+# MARGA · Arctic_FROGs
+**Intelligence for the road ahead.** Spatial road intelligence for low-visibility mobility · WeMakeDevs × AWS Winter Hacks 2026
 
-[![Test and build](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/workflows/check.yml/badge.svg)](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions) · [Browser demo](PARALLAX.html) · [Transport handoff](HANDOFF.md) · [AWS runbook](AWS.md) · [Model notes](VISION.md) · [Final sprint](SPRINT.md)
+[![Test and build](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/workflows/check.yml/badge.svg)](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions) · [Browser demo](MARGA.html) · [Transport handoff](HANDOFF.md) · [AWS runbook](AWS.md) · [Model notes](VISION.md) · [Final sprint](SPRINT.md)
 
-At 6 am two of three school buses share a stretch of road. The far landmarks fade. Which departures need review? PARALLAX checks a fixed camera, identifies the exposed routes and lets the dispatcher preview a delay in English and Hindi.
+At 6 am two of three school buses share a stretch of road. The far landmarks fade. Which departures need review? MARGA checks a fixed camera, identifies the exposed routes and lets the dispatcher preview a delay in English and Hindi.
 
 ## Interactive transport command centre
 
@@ -18,7 +18,7 @@ npm run dev
 Open http://127.0.0.1:5173. Select Dispatcher to switch between SAMPLE (recorded model outputs) and LIVE (start `python server.py` in another terminal from the repository root). See the [frontend runbook](web/README.md).
 
 ## Try the offline model in one minute
-Download **PARALLAX.html** using GitHub's Download raw file button and open it in a browser. The self-contained page renders fog, measures gradients and runs the trained network on your device. No account, server or network is required. The clear frame, DA3 depth map, feature masks and eleven comparison templates are precomputed.
+Download **MARGA.html** using GitHub's Download raw file button and open it in a browser. The self-contained page renders fog, measures gradients and runs the trained network on your device. No account, server or network is required. The clear frame, DA3 depth map, feature masks and eleven comparison templates are precomputed.
 
 1. Compare **Fog** at 85% with **Clear reference**. The near band retains about 61% of its edge contrast, the far band about 8%.
 2. Open **DA3 depth map** to see the precomputed relative depth that drives the simulation.

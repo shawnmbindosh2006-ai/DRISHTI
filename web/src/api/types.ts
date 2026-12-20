@@ -119,7 +119,7 @@ export class ApiError extends Error {
   }
 }
 
-export interface ParallaxApi {
+export interface MargaApi {
   mode: DataMode;
   health(signal?: AbortSignal): Promise<Health>;
   review(req: ReviewRequest, signal?: AbortSignal): Promise<ReviewResponse & { sampleDensity?: number }>;

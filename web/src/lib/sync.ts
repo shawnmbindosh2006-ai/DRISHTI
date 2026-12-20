@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 import { useStore } from "../state/store";
 
-const CH = "parallax-sync-v1";
+const CH = "marga-sync-v1";
 
 export function useBroadcastDispatcher() {
   useEffect(() => {

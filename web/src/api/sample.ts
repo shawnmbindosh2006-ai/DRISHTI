@@ -11,7 +11,7 @@
 import {
   ApiError,
   type ApproveResponse,
-  type ParallaxApi,
+  type MargaApi,
   type Phase,
   type ReviewResponse,
   type Scenario,
@@ -66,7 +66,7 @@ interface TimelineData {
   presets: Record<string, { frames: TimelineFrame[]; response: TimelineResponse }>;
 }
 
-export const sampleApi: ParallaxApi = {
+export const sampleApi: MargaApi = {
   mode: "sample",
   async health() {
     return { ready: true, mode: "sample" };

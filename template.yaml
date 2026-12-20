@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: PARALLAX winter visibility review with private speech previews
+Description: MARGA winter visibility review with private speech previews
 Parameters:
   ModelId:
     Type: String
