@@ -96,8 +96,8 @@ test.describe("corridor intelligence", () => {
     await page.goto("/#/dispatch");
     await page.getByRole("tab", { name: /Corridor/ }).click();
     const panel = page.getByRole("tabpanel");
-    await expect(panel.getByText("Cameras disagree")).toBeVisible();
-    await expect(panel.getByText("No usable evidence")).toBeVisible();
+    await expect(panel.getByText("Cameras disagree", { exact: true })).toBeVisible();
+    await expect(panel.getByText("No usable evidence", { exact: true })).toBeVisible();
     await expect(panel.getByText(/This is not a clear reading/)).toBeVisible();
   });
 

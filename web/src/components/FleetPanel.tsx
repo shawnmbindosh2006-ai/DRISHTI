@@ -7,10 +7,24 @@ import { fmtTime as fmt } from "../data/network";
 import { approvedDelay, useStore } from "../state/store";
 import { Section, Skeleton, StatusBadge } from "./ui";
 
-export function DecisionCard({ review, loading }: { review?: ReviewResponse; loading: boolean }) {
+export function DecisionCard({ review, loading, failed = false }: { review?: ReviewResponse; loading: boolean; failed?: boolean }) {
   const setDrawer = useStore((s) => s.setDrawer);
   const approval = useStore((s) => s.approval);
   const latched = useStore((s) => s.latched);
+  if (!review && failed && !loading) {
+    return (
+      <div className="border-b border-line px-4 py-4" role="status">
+        <span className="eyebrow">Current decision</span>
+        <div className="mt-2.5 flex items-center gap-2">
+          <StatusBadge status="UNKNOWN" size="lg" />
+          <span className="text-[13px] text-fg-2">No decision</span>
+        </div>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-fg-2">
+          The review request failed, so nothing is assessed and no departure can be approved. Details are in the Camera panel.
+        </p>
+      </div>
+    );
+  }
   if (!review) {
     return (
       <div className="space-y-2 px-4 py-4">

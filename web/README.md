@@ -76,7 +76,7 @@ Screenshots from the previous branding may remain until refreshed; the running a
 
 ## AWS
 
-- **Amplify Hosting:** `amplify.yml` builds `web/` and serves `dist/`. Routing is hash-based, so no rewrite rules are needed.
+- **Amplify Hosting:** the root `amplify.yml` (monorepo, app root `web`, Node 22) builds `web/` and serves `dist/`. Routing is hash-based, so no rewrite rules are needed.
 - **API Gateway / Lambda / DynamoDB / S3 / Polly / Bedrock / CloudWatch / X-Ray** belong to the backend — see [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for what each one does and how it was verified, and [`../AWS.md`](../AWS.md) for the runbook. The deployed API uses IAM authorization, so a public browser app needs an authenticated proxy before it can call it. Until then, the hosted frontend runs in SAMPLE mode, and LIVE is for a local or proxied backend. No cloud integration is claimed for the browser.
 
 ## Tests
