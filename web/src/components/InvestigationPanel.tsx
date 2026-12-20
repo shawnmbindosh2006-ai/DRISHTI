@@ -21,6 +21,55 @@ const ORDER: { tool: ToolName; title: string; question: string; icon: typeof Cam
   { tool: "check_alternative", title: "check_alternative", question: "Would a weaker fog change the decision?", icon: Split },
 ];
 
+/** Two real numbers from test_haze, drawn to scale: lower error wins. */
+function FitBars({ depth, uniform }: { depth: number; uniform: number }) {
+  const max = Math.max(depth, uniform, 0.001);
+  const rows = [
+    { k: "Fog (loss grows with distance)", v: depth, win: depth < uniform },
+    { k: "Dimming (everything loses equally)", v: uniform, win: uniform < depth },
+  ];
+  return (
+    <div className="mt-2 space-y-1.5">
+      {rows.map((r) => (
+        <div key={r.k}>
+          <div className="flex items-baseline justify-between text-[10.5px]">
+            <span className={r.win ? "text-fg" : "text-fg-3"}>{r.k}</span>
+            <span className="font-mono tnum text-fg-2">{r.v.toFixed(3)}</span>
+          </div>
+          <div className="mt-0.5 h-1.5 overflow-hidden rounded-sm bg-ink-600">
+            <div
+              className="h-full rounded-sm transition-[width] duration-500"
+              style={{ width: `${(r.v / max) * 100}%`, background: r.win ? "var(--c-ok)" : "var(--c-crit)" }}
+            />
+          </div>
+        </div>
+      ))}
+      <p className="text-[10.5px] leading-snug text-fg-3">How far each explanation is from the measurements. Shorter bar is the better fit.</p>
+    </div>
+  );
+}
+
+/** The three measured retention values, drawn near → far. */
+function RetentionCurve({ v }: { v: number[] }) {
+  if (v.length < 3) return null;
+  const pts = v.map((y, i) => [8 + i * 56, 38 - y * 30] as const);
+  const d = `M${pts.map((p) => p.join(",")).join(" L")}`;
+  return (
+    <svg viewBox="0 0 128 44" className="mt-2 h-11 w-full" aria-hidden>
+      <line x1="8" y1="38" x2="120" y2="38" stroke="#1c2c40" />
+      <path d={d} fill="none" stroke="#56D9F5" strokeWidth="1.6" strokeLinecap="round" />
+      {pts.map((p, i) => (
+        <circle key={i} cx={p[0]} cy={p[1]} r="2.4" fill={v[i] > 0.5 ? "#50E3B2" : v[i] > 0.2 ? "#FFB84D" : "#FF5768"} />
+      ))}
+      {["near", "mid", "far"].map((t, i) => (
+        <text key={t} x={8 + i * 56} y={43} fontSize="5" fill="#64748b" textAnchor="middle">
+          {t}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
 function insight(step: TraceStep): { text: string; facts: [string, string][] } {
   const r = step.result as unknown as Record<string, unknown>;
   if ("skipped" in r) return { text: `Skipped — ${r.skipped}.`, facts: [] };
@@ -130,6 +179,12 @@ export function InvestigationPanel({ review }: { review?: ReviewResponse }) {
                 {info ? (
                   <>
                     <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-2">{info.text}</p>
+                    {step!.tool === "check_camera" && "retention" in step!.result && (step!.result as CheckCameraResult).retention.length > 0 && (
+                      <RetentionCurve v={(step!.result as CheckCameraResult).retention as number[]} />
+                    )}
+                    {step!.tool === "test_haze" && !("skipped" in step!.result) && (
+                      <FitBars depth={(step!.result as TestHazeResult).depth_error} uniform={(step!.result as TestHazeResult).uniform_error} />
+                    )}
                     {info.facts.length > 0 && (
                       <dl className="mt-2 grid grid-cols-3 gap-1.5">
                         {info.facts.map(([k, v]) => (

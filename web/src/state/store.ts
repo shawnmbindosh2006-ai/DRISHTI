@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { ApproveResponse, DataMode, ReviewResponse, Scenario, Status } from "../api/types";
 
-export type InspectorTab = "camera" | "corridor" | "investigation" | "timeline";
+export type InspectorTab = "camera" | "corridor" | "investigation" | "timeline" | "research";
 
 export interface LogEvent {
   id: number;

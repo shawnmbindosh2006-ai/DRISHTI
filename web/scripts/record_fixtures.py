@@ -79,4 +79,16 @@ corr["variants"] = {
 }
 (OUT / "corridor.json").write_text(json.dumps(corr))
 
+# Measured results, copied verbatim from the repository's own evaluation files.
+evidence = {
+    "exposure": json.loads((ROOT / "exposure_results.json").read_text()),
+    "camera_eval": json.loads((ROOT / "camera_eval.json").read_text()),
+    "baseline_eval": json.loads((ROOT / "evaluation.json").read_text()),
+    "stress": {
+        k: json.loads((ROOT / f"{v}.json").read_text())
+        for k, v in [("baseline", "baseline_stress"), ("corrected", "corrected_stress"), ("current", "stress_results")]
+    },
+}
+(OUT / "evidence.json").write_text(json.dumps(evidence))
+
 print("wrote", sorted(p.name for p in OUT.iterdir()))

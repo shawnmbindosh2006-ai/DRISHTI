@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, Camera, Clapperboard, ExternalLink, History, Network, X } from "lucide-react";
+import { Activity, Camera, Clapperboard, ExternalLink, FlaskConical, History, Network, X } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useReview, useReviewLog } from "./api/hooks";
 import { CameraPanel } from "./components/CameraPanel";
@@ -20,6 +20,7 @@ import { useStore, type InspectorTab } from "./state/store";
 const MapView = lazy(() => import("./components/MapView").then((m) => ({ default: m.MapView })));
 const CorridorPanel = lazy(() => import("./components/CorridorPanel").then((m) => ({ default: m.CorridorPanel })));
 const CorridorLegend = lazy(() => import("./components/CorridorPanel").then((m) => ({ default: m.CorridorLegend })));
+const ResearchPanel = lazy(() => import("./components/ResearchPanel").then((m) => ({ default: m.ResearchPanel })));
 const TimelinePanel = lazy(() => import("./components/TimelinePanel").then((m) => ({ default: m.TimelinePanel })));
 
 class Boundary extends Component<{ children: ReactNode; label: string }, { err: Error | null }> {
@@ -76,6 +77,7 @@ const TABS: { id: InspectorTab; label: string; icon: typeof Camera }[] = [
   { id: "corridor", label: "Corridor", icon: Network },
   { id: "investigation", label: "Investigation", icon: Activity },
   { id: "timeline", label: "Timeline", icon: History },
+  { id: "research", label: "Evidence", icon: FlaskConical },
 ];
 
 function Inspector() {
@@ -99,11 +101,11 @@ function Inspector() {
               if (e.key === "ArrowLeft") setTab(TABS[(i + TABS.length - 1) % TABS.length].id);
             }}
             className={clsx(
-              "flex flex-1 items-center justify-center gap-1.5 border-b-2 py-2.5 text-[11.5px] font-medium",
+              "flex flex-1 items-center justify-center gap-1 border-b-2 py-2.5 text-[11px] font-medium",
               tab === t.id ? "border-ice text-fg" : "border-transparent text-fg-3 hover:text-fg-2",
             )}
           >
-            <t.icon size={13} /> {t.label}
+            <t.icon size={12} /> {t.label}
           </button>
         ))}
       </div>
@@ -126,9 +128,13 @@ function Inspector() {
             </Suspense>
           ) : tab === "investigation" ? (
             <InvestigationPanel review={q.data} />
-          ) : (
+          ) : tab === "timeline" ? (
             <Suspense fallback={<div className="p-4 text-fg-3">Loading timeline…</div>}>
               <TimelinePanel />
+            </Suspense>
+          ) : (
+            <Suspense fallback={<div className="p-4 text-fg-3">Loading evidence…</div>}>
+              <ResearchPanel />
             </Suspense>
           )}
         </Boundary>
