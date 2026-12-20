@@ -13,3 +13,6 @@
 
 Commit after tests, check remote synchronization and preserve other contributors' changes. Use the Git log and GitHub Actions as the source of truth for milestones.
 
+
+## Latest backend additions
+The camera stress benchmark, partial-cover and glare controls, aligned-pair diagnostic CLI and corridor allocation endpoint are ready for frontend integration. Read VISION.md and HANDOFF.md. Run python stress.py to inspect the synthetic tradeoffs. No field accuracy claims.

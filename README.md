@@ -53,3 +53,6 @@ The working demonstration uses simulated routes, gradient bands rather than iden
 
 
 
+
+## One more inspection slot
+[Corridor example](corridor.json) for POST /v1/corridor combines conflicting cameras on S1, a failed lens after a sustained warning on S2, and a stale report on S4. One inspection covers three scheduled stop visits. A second inspection adds one more. An exact set coverage search avoids double-counting a bus that crosses several segments. [Integration details and limitations](HANDOFF.md).

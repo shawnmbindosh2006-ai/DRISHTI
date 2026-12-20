@@ -24,6 +24,8 @@ def test_flow():
     s3=boto3.client("s3")
     s3.create_bucket(Bucket="drishti-replay")
     assert request("timeline",{"frames":[.85,.9]})["points"][-1]["phase"]=="SUSTAINED"
+    from vision import ROOT
+    assert request("corridor",json.loads((ROOT/"corridor.json").read_text()))["plan"]["inspect"]==["S1"]
     r=request("review",{})
     real=boto3.client
     polly=Mock()
@@ -42,4 +44,5 @@ def test_flow():
 
 if __name__=="__main__":
     test_flow()
+
 

@@ -1,0 +1,15 @@
+{
+  "budget": 1,
+  "routes": [
+    {"id":"BUS-7","segments":["S1","S2"],"stops":["Lake","Market"]},
+    {"id":"BUS-9","segments":["S1","S3"],"stops":["Grove"]},
+    {"id":"BUS-2","segments":["S4"],"stops":["Hill"]}
+  ],
+  "cameras": [
+    {"camera":"CAM-01","segment":"S1","frames":[0.2,0.7,0.9]},
+    {"camera":"CAM-02","segment":"S1","frames":[0.2,0.1,0.1]},
+    {"camera":"CAM-03","segment":"S2","frames":[0.8,0.9,"blocked"]},
+    {"camera":"CAM-04","segment":"S3","frames":[0,0.1]},
+    {"camera":"CAM-05","segment":"S4","frames":["stale"]}
+  ]
+}
