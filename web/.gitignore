@@ -1,0 +1,10 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env
+.env.local
+!.env.example
+
+# The repo root ignores data/ (private camera frames). This folder is source code.
+!src/data/

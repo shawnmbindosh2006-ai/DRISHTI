@@ -1,0 +1,60 @@
+import { expect, test } from "@playwright/test";
+
+// All tests run in SAMPLE mode: outputs recorded from the real backend.
+
+test("opens straight into the command centre with simulation labels", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("CURRENT DECISION · CAM-01", { exact: false })).toBeVisible();
+  await expect(page.getByText("No departure review requested.")).toBeVisible();
+  await expect(page.getByText("SYNTHETIC SCENE")).toBeVisible();
+});
+
+test("dense fog flags BUS-7 and BUS-9 but never BUS-2", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Dense fog" }).first().click();
+  await expect(page.getByRole("button", { name: /Review 2 departures/ }).first()).toBeVisible();
+  const bus2 = page.locator("li", { hasText: "BUS-2" }).first();
+  await expect(bus2).toContainText("NOT FLAGGED");
+  await expect(page.locator("li", { hasText: "BUS-7" }).first()).toContainText("EXPOSED");
+});
+
+test("dispatcher approval returns a preview-only bilingual message", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Dense fog" }).first().click();
+  await page.getByRole("button", { name: /Review 2 departures/ }).first().click();
+  await page.getByRole("radio", { name: "10m" }).click();
+  await page.getByRole("button", { name: /Approve 10-minute delay preview/ }).click();
+  await expect(page.getByText("Pickup delayed by 10 minutes.")).toBeVisible();
+  await expect(page.getByText("स्कूल बस 10 मिनट देर से आएगी।")).toBeVisible();
+  await expect(page.getByText(/nothing was sent to parents/)).toBeVisible();
+  await page.getByRole("button", { name: /Open parent preview/ }).click();
+  await expect(page.getByText(/not delivered/).first()).toBeVisible();
+});
+
+test("camera obstruction abstains, disables approval and holds the earlier warning", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Dense fog" }).first().click();
+  await expect(page.getByRole("button", { name: /Review 2 departures/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Camera obstruction" }).first().click();
+  await expect(page.getByText("Approval disabled until evidence is restored")).toBeVisible();
+  await expect(page.getByText(/Warning held from/)).toBeVisible();
+});
+
+test("timeline shows the backend's phases for the contract example", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: /Timeline/ }).click();
+  await page.getByRole("button", { name: "Contract example" }).click();
+  const slider = page.getByRole("slider", { name: "Timeline sample" });
+  const expected = ["MONITOR", "FIRST SIGNAL", "SUSTAINED", "VERIFY CAMERA", "RECOVERING", "RECOVERING", "MONITOR"];
+  for (let i = 0; i < expected.length; i++) {
+    await slider.fill(String(i));
+    await expect(page.getByText(expected[i], { exact: true }).first()).toBeVisible();
+  }
+});
+
+test("parent route renders standalone in Hindi", async ({ page }) => {
+  await page.goto("/#/parent");
+  await page.getByRole("radio", { name: "हिं" }).click();
+  await expect(page.getByText("स्कूल बस").first()).toBeVisible();
+  await expect(page.getByText("स्कूल से कोई बदलाव नहीं")).toBeVisible();
+});
