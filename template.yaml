@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: DRISHTI winter visibility review with private speech previews
+Parameters:
+  ModelId:
+    Type: String
+    Default: ''
+    Description: Optional regional Bedrock foundation model ID with Converse tools
+    AllowedPattern: '^[a-zA-Z0-9.:-]*$'
+Conditions:
+  WithModel: !Not [!Equals [!Ref ModelId, '']]
+Resources:
+  Incidents:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: incident
+          AttributeType: S
+      KeySchema:
+        - AttributeName: incident
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+  Audio:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpirePreviews
+            Status: Enabled
+            ExpirationInDays: 1
+  ReviewAPI:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Auth:
+        EnableIamAuthorizer: true
+        DefaultAuthorizer: AWS_IAM
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 5
+        ThrottlingRateLimit: 2
+  Dispatch:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      CodeUri: runs/lambda/
+      Handler: cloud.handler
+      Timeout: 28
+      MemorySize: 1024
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Incidents
+          AUDIO_BUCKET: !Ref Audio
+          MODEL_ID: !Ref ModelId
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt Incidents.Arn
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub '${Audio.Arn}/preview/*'
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: '*'
+        - !If
+          - WithModel
+          - Statement:
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}'
+          - !Ref AWS::NoValue
+      Events:
+        Review:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ReviewAPI
+            Method: POST
+            Path: /v1/review
+        Approve:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ReviewAPI
+            Method: POST
+            Path: /v1/approve
+Outputs:
+  Api:
+    Value: !Sub 'https://${ReviewAPI}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  Bucket:
+    Value: !Ref Audio

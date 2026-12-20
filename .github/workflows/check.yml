@@ -18,3 +18,33 @@ jobs:
         with:
           name: DRISHTI-offline-demo
           path: DRISHTI.html
+  aws:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python package_lambda.py
+      - run: pip install -r runs/lambda/requirements.txt "moto[dynamodb,s3]>=5,<6" boto3
+      - run: python aws_check.py
+      - uses: aws-actions/setup-sam@v2
+      - run: sam validate --region us-east-1 && sam build
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python browser_check.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: camera-lab-screenshot
+          path: lab.png
