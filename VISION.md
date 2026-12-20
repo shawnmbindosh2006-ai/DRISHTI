@@ -17,3 +17,6 @@ python inspect_camera.py data/clear.jpg runs/depth.npy --frame data/later.jpg --
 ```
 
 Use aligned images at matched field of view. Only the classifier head is retrained. Camera mode evaluates different synthetic perturbations of the same reference. Test against independently labelled captures from other days before making field claims. Do not publish faces, plates, raw frames or child data.
+
+### Small CPU checkpoint
+Install onnxruntime and run `python edge_depth.py data/clear.jpg` instead of depth.py. The script checks the 37 MB ONNX file against its published SHA-256 before inference. It writes runs/depth.npy and a grayscale preview. No photographs are uploaded. [ONNX conversion by ohaiibuzzle](https://huggingface.co/ohaiibuzzle/DA3-ONNX) · Apache 2.0 · Depth Anything 3 © 2025 ByteDance Ltd. and/or its affiliates. The workflow runs on a generated road to verify inference and tensor shape. Accuracy on real cameras is unknown.

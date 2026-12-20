@@ -48,3 +48,17 @@ jobs:
         with:
           name: camera-lab-screenshot
           path: lab.png
+  depth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt onnxruntime
+      - run: python edge_depth.py --fixture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DA3-relative-depth
+          path: runs/depth.png
