@@ -23,6 +23,10 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: expires
         Enabled: true
+  DispatchLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
   Audio:
     Type: AWS::S3::Bucket
     Properties:
@@ -53,6 +57,11 @@ Resources:
       Handler: cloud.handler
       Timeout: 28
       MemorySize: 1024
+      Tracing: Active
+      LoggingConfig:
+        LogFormat: JSON
+        ApplicationLogLevel: INFO
+        SystemLogLevel: WARN
       Environment:
         Variables:
           TABLE_NAME: !Ref Incidents
@@ -103,8 +112,13 @@ Resources:
             Path: /v1/approve
 Outputs:
   Api:
+    Description: IAM-authorized HTTP API base URL. Requests must be SigV4-signed; see AWS.md.
     Value: !Sub 'https://${ReviewAPI}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
   Bucket:
+    Description: Private bucket holding expiring Hindi speech previews.
     Value: !Ref Audio
+  LogGroup:
+    Description: Structured Lambda logs and embedded CloudWatch metrics.
+    Value: !Ref DispatchLogs
 
 
