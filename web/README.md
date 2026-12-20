@@ -1,6 +1,6 @@
-# DRISHTI · Transport command (web/)
+# PARALLAX · Transport command (web/)
 
-Dispatcher and parent frontend for **DRISHTI** · Team Arctic_FROGs · AWS × WeMakeDevs Winter Hacks 2026.
+Dispatcher and parent frontend for **PARALLAX** · Team Arctic_FROGs · AWS × WeMakeDevs Winter Hacks 2026.
 
 It opens on a **live 3D road view** for people on the move (school bus driver, car, cycle, walking): one plain warning, the distance to the foggy stretch, what to do, and optional voice alerts in English or Hindi. A **Dispatcher** tab shows the map of a simulated school-bus network in Sonipat, Haryana, and a **Parent** tab shows the family's phone. A fog slider drives the backend's real vision model through `POST /v1/review`. The interface shows which buses are exposed, why BUS-2 is not, the agent's read-only investigation, and a human approval that produces a bilingual **preview**. Nothing is sent to anyone.
 
@@ -80,7 +80,7 @@ npm run typecheck
 PW_CHANNEL=chrome npm run test:e2e   # or: npx playwright install chromium && npm run test:e2e
 ```
 
-Playwright runs the road view, the full fog → review → approval → parent flow, obstruction handling, timeline phases and the Hindi parent route at 1440, 1280, 768 and 375 px (40 tests). `node scripts/shot.mjs <url> <out.png> <w> <h>` takes ad-hoc screenshots.
+Playwright runs the road view, the full fog → review → approval → parent flow, obstruction handling, timeline phases and the Hindi parent route at 1440, 1280, 768 and 375 px (40 tests). `node scripts/shot.mjs <url> <out.png> <w> <h>` takes ad-hoc screenshots. After `npm run build`, run `node scripts/record_screenshots.mjs` to refresh the eight committed documentation screenshots.
 
 ## Structure
 
@@ -101,5 +101,5 @@ public/sample/  recorded backend outputs
 - [MapLibre GL JS](https://maplibre.org) (BSD-3-Clause). Basemap tiles from [OpenFreeMap](https://openfreemap.org) using OpenMapTiles data, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
 - Road geometry from the [OSRM](https://project-osrm.org) demo server over OpenStreetMap data (ODbL), fetched 20 Dec 2026 and bundled in `src/data/encoded.ts`.
 - Fonts: [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL 1.1) via Fontsource.
-- The DRISHTI and Arctic_FROGs marks are original.
+- The PARALLAX icon and Arctic_FROGs visual identity were created for this project; the name has not been trademark-cleared.
 - **AI assistance:** this frontend was written with Claude (Anthropic). The backend credits OpenAI Codex and ChatGPT in the root README.

@@ -2,7 +2,7 @@ import {
   ApiError,
   type ApproveRequest,
   type ApproveResponse,
-  type DrishtiApi,
+  type ParallaxApi,
   type Health,
   type ReviewRequest,
   type ReviewResponse,
@@ -48,7 +48,7 @@ const isApprove = (v: unknown): v is ApproveResponse =>
 const isTimeline = (v: unknown): v is TimelineResponse => isObj(v) && Array.isArray(v.points);
 const isHealth = (v: unknown): v is Health => isObj(v) && typeof v.ready === "boolean";
 
-export const liveApi: DrishtiApi = {
+export const liveApi: ParallaxApi = {
   mode: "live",
   health: (signal) => call("/health", { signal }, isHealth),
   review: (req: ReviewRequest, signal) =>

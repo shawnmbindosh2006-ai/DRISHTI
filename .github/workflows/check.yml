@@ -1,4 +1,4 @@
-name: DRISHTI checks
+name: PARALLAX checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -16,8 +16,8 @@ jobs:
       - run: python export_live.py && python -m unittest test_bundle
       - uses: actions/upload-artifact@v4
         with:
-          name: DRISHTI-offline-demo
-          path: DRISHTI.html
+          name: PARALLAX-offline-demo
+          path: PARALLAX.html
   aws:
     runs-on: ubuntu-latest
     timeout-minutes: 10

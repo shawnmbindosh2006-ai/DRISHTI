@@ -4,9 +4,9 @@ import { CAMERA, CONTRACT_ROUTES } from "../data/network";
 import { useStore } from "../state/store";
 import { liveApi } from "./live";
 import { sampleApi } from "./sample";
-import type { DataMode, DrishtiApi, ReviewRequest, TimelineFrame } from "./types";
+import type { DataMode, ParallaxApi, ReviewRequest, TimelineFrame } from "./types";
 
-export const apiFor = (m: DataMode): DrishtiApi => (m === "live" ? liveApi : sampleApi);
+export const apiFor = (m: DataMode): ParallaxApi => (m === "live" ? liveApi : sampleApi);
 export const useApi = () => apiFor(useStore((s) => s.mode));
 
 function useDebounced<T>(value: T, ms: number) {

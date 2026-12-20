@@ -18,7 +18,7 @@ class TransportTest(unittest.TestCase):
                     return json.load(response)
             try:
                 with urlopen(base,timeout=5) as html:
-                    self.assertIn(b"DRISHTI",html.read())
+                    self.assertIn(b"PARALLAX",html.read())
                 result=post("/v1/review",{})
                 preview=post("/v1/approve",{"incident":result["incident"],"delay_minutes":15})
                 self.assertEqual(preview["delivery"],"preview-only")

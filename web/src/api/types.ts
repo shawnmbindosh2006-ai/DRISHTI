@@ -119,7 +119,7 @@ export class ApiError extends Error {
   }
 }
 
-export interface DrishtiApi {
+export interface ParallaxApi {
   mode: DataMode;
   health(signal?: AbortSignal): Promise<Health>;
   review(req: ReviewRequest, signal?: AbortSignal): Promise<ReviewResponse & { sampleDensity?: number }>;
