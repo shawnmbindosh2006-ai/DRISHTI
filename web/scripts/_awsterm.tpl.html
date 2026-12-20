@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset=utf-8>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05080e;font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;color:#d6e2f0}
+.wrap{padding:26px 38px}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#0d1724;border:1px solid #1c2c40;border-radius:8px 8px 0 0}
+.dot{width:11px;height:11px;border-radius:50%}
+.t{margin-left:10px;font-size:14px;color:#94a3b8}
+.tag{margin-left:auto;font-size:12px;font-weight:700;letter-spacing:.08em;color:#ffb84d;border:1px solid rgba(255,184,77,.4);border-radius:4px;padding:2px 8px}
+.term{background:#070d16;border:1px solid #1c2c40;border-top:0;border-radius:0 0 8px 8px;padding:20px 24px;font-size:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:860px}
+.cmd{color:#56d9f5;font-weight:600;margin-top:6px}
+.pass{color:#50e3b2;font-weight:700}
+.ok{color:#50e3b2}
+.key{color:#f1f5f9}
+.dim{color:#64748b;font-size:13.5px}
+.note{margin-top:14px;font-size:14px;color:#94a3b8;border-left:3px solid #ffb84d;padding-left:12px}
+.l{opacity:0;animation:fin .18s forwards}
+@keyframes fin{to{opacity:1}}
+</style></head><body><div class=wrap>
+<div class=bar><span class=dot style="background:#ff5f57"></span><span class=dot style="background:#febc2e"></span><span class=dot style="background:#28c840"></span>
+<span class=t>MargDrishti &mdash; AWS verification &middot; ~/MargDrishti</span><span class=tag>LOCAL EMULATION &middot; NO CLOUD RESOURCES</span></div>
+<div class=term id=t></div>
+<div class=note>Moto emulates DynamoDB and S3; Polly speech is stubbed. Real boto3 calls, real Lambda handler, real AWS Lambda Powertools logs and embedded CloudWatch metrics. No AWS account, no deployed resources, no spend.</div>
+</div><script>
+const LINES = __LINES__;
+const el=document.getElementById('t');
+let i=0;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function cls(s){
+ if(s.indexOf('$ ')===0)return 'cmd';
+ if(s.indexOf('PASS')===0||s==='OK')return 'pass';
+ if(s.indexOf('valid SAM Template')>=0||s.indexOf('Build Succeeded')>=0)return 'ok';
+ if(s.indexOf('{')===0)return 'dim';
+ return 'key';
+}
+function step(){
+ if(i>=LINES.length)return;
+ const d=document.createElement('div');
+ d.className='l '+cls(LINES[i]);
+ d.innerHTML=esc(LINES[i])||'&nbsp;';
+ el.appendChild(d);
+ window.scrollTo(0,document.body.scrollHeight);
+ const delay=LINES[i].indexOf('$ ')===0?700:160;
+ i++;
+ setTimeout(step,delay);
+}
+setTimeout(step,1000);
+</script></body></html>

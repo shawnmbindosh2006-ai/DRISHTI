@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from dispatch import review, CONTRACT  # noqa: E402
 from timeline import timeline  # noqa: E402
+from corridor import corridor  # noqa: E402
 
 OUT.mkdir(parents=True, exist_ok=True)
 routes = CONTRACT["request"]["routes"]
@@ -63,4 +64,31 @@ presets = {
 }
 recorded = {k: {"frames": v, "response": timeline({"frames": v})} for k, v in presets.items()}
 (OUT / "timeline.json").write_text(json.dumps({"single": single, "presets": recorded}))
+# Corridor: the repository fixture at every inspection budget, plus a
+# "both cameras agree" variant so the UI can show conflict vs agreement.
+base = json.loads((ROOT / "corridor.json").read_text())
+corr = {"request": base, "budgets": {}}
+for b in range(0, 5):
+    corr["budgets"][str(b)] = corridor({**base, "budget": b})
+agree = json.loads(json.dumps(base))
+for c in agree["cameras"]:
+    if c["camera"] == "CAM-02":
+        c["frames"] = [0.2, 0.75, 0.9]
+corr["variants"] = {
+    "agree": {"request": agree, "response": corridor({**agree, "budget": 1})},
+}
+(OUT / "corridor.json").write_text(json.dumps(corr))
+
+# Measured results, copied verbatim from the repository's own evaluation files.
+evidence = {
+    "exposure": json.loads((ROOT / "exposure_results.json").read_text()),
+    "camera_eval": json.loads((ROOT / "camera_eval.json").read_text()),
+    "baseline_eval": json.loads((ROOT / "evaluation.json").read_text()),
+    "stress": {
+        k: json.loads((ROOT / f"{v}.json").read_text())
+        for k, v in [("baseline", "baseline_stress"), ("corrected", "corrected_stress"), ("current", "stress_results")]
+    },
+}
+(OUT / "evidence.json").write_text(json.dumps(evidence))
+
 print("wrote", sorted(p.name for p in OUT.iterdir()))
