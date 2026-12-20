@@ -24,4 +24,5 @@ Install onnxruntime and run `python edge_depth.py data/clear.jpg` instead of dep
 ## Rebuild the exact demo
 The committed da3.png came from the depth job of GitHub Actions run 50585476285. It is an 8-bit per-scene visualization clipped at the 2nd and 98th percentiles, used as the relative-depth input to the demo. The original ONNX float array is preferred for a new camera.
 
-Run `python edge_depth.py --fixture` to reproduce runs/depth.png. To train on the committed depth map, run `python train.py --demo` followed by `python export_demo.py`. The camera-specific model is camera_model.json. The baseline remains model.json.
+Run `python edge_depth.py --fixture` to reproduce runs/depth.png. To train on the committed depth map, run `python train.py --demo` followed by `python export_live.py`. The camera-specific model is camera_model.json. The baseline remains model.json.
+

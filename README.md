@@ -1,12 +1,12 @@
 # DRISHTI
 **Winter fog visibility review for school bus dispatchers** · WeMakeDevs × AWS Winter Hacks 2026
 
-[![Test and build](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/workflows/check.yml/badge.svg)](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions) · [Offline replay](DRISHTI.html) · [Transport handoff](HANDOFF.md) · [AWS runbook](AWS.md) · [Model notes](VISION.md)
+[![Test and build](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/workflows/check.yml/badge.svg)](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions) · [Browser demo](DRISHTI.html) · [Transport handoff](HANDOFF.md) · [AWS runbook](AWS.md) · [Model notes](VISION.md)
 
 At 6 am two of three school buses share a stretch of road. The far landmarks fade. Which departures need review? DRISHTI checks a fixed camera, identifies the exposed routes and lets the dispatcher preview a delay in English and Hindi.
 
 ## Try it in one minute
-Download **DRISHTI.html** using GitHub's Download raw file button and open it in a browser. This is a self-contained replay of 25 recorded outputs. No account or network is required to play it.
+Download **DRISHTI.html** using GitHub's Download raw file button and open it in a browser. The self-contained page renders fog, measures gradients and runs the trained network on your device. No account, server or network is required. The clear frame, DA3 depth map, feature masks and eleven comparison templates are precomputed.
 
 1. Compare **Fog** at 85% with **Clear reference**. The near band retains about 61% of its edge contrast, the far band about 8%.
 2. Open **DA3 depth map** to see the precomputed relative depth that drives the simulation.
@@ -22,7 +22,7 @@ python -m pip install -r requirements.txt
 python server.py
 ```
 
-Open http://127.0.0.1:8765. The server computes the features and classification on every request. The HTTP lab uses synthetic images and an in-memory incident store. The [contract](contract.json) includes an example request, tool trace and response. To run checks use `python -m unittest -v`. Rebuild the offline lab with `python export_demo.py`.
+Open http://127.0.0.1:8765. The server computes the features and classification on every request. The HTTP lab uses synthetic images and an in-memory incident store. The [contract](contract.json) includes an example request, tool trace and response. To run checks use `python -m unittest -v`. Rebuild the on-device lab with `python export_live.py`. For a separate 25-scenario replay, run `python export_demo.py` and open runs/replay.html.
 
 ## How the decision works
 
@@ -42,8 +42,9 @@ The [camera-specific evaluation](camera_eval.json) scored **202 of 204** synthet
 The working demonstration uses simulated routes, gradient bands rather than identified physical signs, and a precomputed depth map. Real aligned image pairs can be tested with the [camera CLI](VISION.md). The cloud stack is build-tested with emulated services. No live AWS deployment, live school traffic, SMS or automatic dispatch is claimed.
 
 ## Reproducibility and credits
-- [DA3 inference run](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/runs/50585476285) produced the depth preview from the project's own synthetic road. The screenshot, replay and depth map are available as workflow artifacts.
+- [DA3 inference run](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/runs/50585476285) produced the depth preview from the project's own synthetic road. The screenshot, demo and depth map are available as workflow artifacts.
 - [Depth Anything 3 Small](https://huggingface.co/depth-anything/DA3-SMALL), ByteDance and contributors, Apache 2.0. [Quantized ONNX conversion](https://huggingface.co/ohaiibuzzle/DA3-ONNX) by ohaiibuzzle, Apache 2.0. Model weights are downloaded separately.
 - Research inspiration — [Clear2Fog](https://arxiv.org/abs/2605.12608) and [Hybrid Contrast-Aware Fog Detection](https://diglib.eg.org/items/ed91e29c-e637-4311-8f65-3b7ea278f6cb). Our implementation uses gradient projection and a small MLP. We did not reproduce either full research system.
 - Libraries and tools — NumPy, Pillow, PyTorch, ONNX Runtime, AWS SAM, Boto3, AWS Lambda Powertools, Moto and Playwright. See [attribution](CREDITS.md).
 - AI coding and research assistance to date — OpenAI Codex and ChatGPT. Add other assistants actually used by collaborators before submitting.
+

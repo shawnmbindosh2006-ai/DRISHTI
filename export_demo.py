@@ -25,7 +25,10 @@ def build():
     text=text[:start]+"const records="+json.dumps(records,separators=(",",":"))+"\n"+playback+text[end:]
     text=text.replace('type="range"','type="range" step="5"').replace("CAMERA LAB","OFFLINE REPLAY")
     text=text.replace("Change visibility on segment S1.","Recorded classifier outputs · Change visibility on S1.")
-    (ROOT/"DRISHTI.html").write_text(text,encoding="utf-8")
+    (ROOT/"runs").mkdir(exist_ok=True)
+    (ROOT/"runs"/"replay.html").write_text(text,encoding="utf-8")
 
 if __name__=="__main__":
     build()
+
+

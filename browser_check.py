@@ -17,5 +17,19 @@ with sync_playwright() as p:
     expect(page.locator("#review")).to_be_disabled()
     page.get_by_role("button",name="Clear",exact=True).click()
     expect(page.locator("#status")).to_have_text("GREEN")
+    expect(page.locator("#planner")).to_contain_text("Browser inference")
+    slider=page.locator("#density")
+    slider.press("Home")
+    expect(page.locator("#status")).to_have_text("GREEN")
+    for _ in range(4):
+        slider.press("PageUp")
+    expect(page.locator("#status")).to_have_text("AMBER")
+    slider.press("End")
+    expect(page.locator("#status")).to_have_text("RED")
+    page.get_by_role("button",name="Blur",exact=True).click()
+    expect(page.locator("#status")).to_have_text("UNKNOWN")
+    page.get_by_role("button",name="Stale",exact=True).click()
+    expect(page.locator("#status")).to_have_text("UNKNOWN")
     browser.close()
+
 
