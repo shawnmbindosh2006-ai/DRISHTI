@@ -154,6 +154,18 @@ export function RetentionBars({ review }: { review?: ReviewResponse }) {
   );
 }
 
+function Details({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-1">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="text-[11.5px] text-ice hover:underline">
+        {open ? "Hide technical details" : "Show technical details"}
+      </button>
+      {open && <div className="mt-1 divide-y divide-line/60">{children}</div>}
+    </div>
+  );
+}
+
 export function CameraPanel({ review, loading, at }: { review?: ReviewResponse & { sampleDensity?: number }; loading: boolean; at?: number }) {
   const mode = useStore((s) => s.mode);
   const scenario = useStore((s) => s.scenario);
@@ -174,7 +186,7 @@ export function CameraPanel({ review, loading, at }: { review?: ReviewResponse &
           <p className="mt-1.5 font-mono text-[10.5px] text-fg-3">SAMPLE · nearest recorded backend output at density {review.sampleDensity.toFixed(2)}</p>
         )}
       </Section>
-      <Section title="Visibility classification" right={review && <StatusBadge status={review.status} />}>
+      <Section title="Visibility" right={review && <StatusBadge status={review.status} />}>
         {review ? (
           <>
             <p className="mb-3 text-[12.5px] leading-relaxed text-fg-2">{STATUS_META[review.status].desc}</p>
@@ -184,10 +196,15 @@ export function CameraPanel({ review, loading, at }: { review?: ReviewResponse &
           <Skeleton className="h-24 w-full" />
         )}
       </Section>
-      <Section title="Evidence quality">
+      <Section title="Can we trust this image?">
         {review ? (
           <div className="divide-y divide-line/60">
             <Kv k="Camera health" v={<span className={review.status === "UNKNOWN" ? "text-unknown" : "text-mint"}>{reasonText(review.reason)}</span>} />
+            <Kv k="Looks like fog?" v={haze ? (haze.favours_depth ? "Yes, far objects fade first" : "No") : "Not checked"} />
+          </div>
+        ) : null}
+        {review && (
+          <Details>
             <Kv
               k={<Tip label="test_haze compares depth-dependent attenuation with uniform contrast loss">Depth pattern fit</Tip>}
               v={haze ? (haze.favours_depth ? "Matches haze physics" : "Does not match haze") : "Not run"}
@@ -201,8 +218,9 @@ export function CameraPanel({ review, loading, at }: { review?: ReviewResponse &
             />
             <Kv k="Planner" v={review.planner} mono />
             <Kv k="Source" v={`${review.source}${mode === "sample" ? " · recorded" : " · live API"}`} mono />
-          </div>
-        ) : (
+          </Details>
+        )}
+        {!review && (
           <Skeleton className="h-28 w-full" />
         )}
         {loading && <p className="mt-2 font-mono text-[10.5px] text-ice">● awaiting /v1/review</p>}

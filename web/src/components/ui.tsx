@@ -36,6 +36,7 @@ export function Logo({ size = 28, className }: { size?: number; className?: stri
   );
 }
 
+const PLAIN_EN: Record<Status, string> = { GREEN: "Clear", AMBER: "Reduced", RED: "Poor", UNKNOWN: "No reading" };
 const ICON = { GREEN: CheckCircle2, AMBER: AlertTriangle, RED: AlertOctagon, UNKNOWN: HelpCircle };
 
 export function StatusBadge({ status, size = "md", long }: { status: Status; size?: "sm" | "md" | "lg"; long?: boolean }) {
@@ -54,7 +55,7 @@ export function StatusBadge({ status, size = "md", long }: { status: Status; siz
       title={m.desc}
     >
       <Icon size={size === "lg" ? 16 : size === "md" ? 13 : 11} strokeWidth={2.4} aria-hidden />
-      <span>{long ? m.label : status === "UNKNOWN" ? "UNKNOWN" : status}</span>
+      <span>{long ? m.label : PLAIN_EN[status]}</span>
     </span>
   );
 }

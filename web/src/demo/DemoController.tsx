@@ -33,89 +33,68 @@ function rampDensity(to: number, ms: number) {
 
 const S = () => useStore.getState();
 
+const go = (hash: string) => {
+  if (window.location.hash !== hash) window.location.hash = hash;
+};
+
 export const STEPS: Step[] = [
   {
-    title: "Transport command centre",
-    caption: "06:32 in Sonipat. Three simulated school buses head for one school. A single roadside camera, CAM-01, watches segment S1.",
+    title: "A commuter on Canal Road",
+    caption: "06:32, Sonipat. A roadside camera ahead watches this stretch. Right now it sees clearly.",
     ms: 6000,
     run: () => {
       S().resetScenario();
+      go("#/");
+      S().setTravelMode("car");
       S().setPlaying(true);
-      map()?.overview();
     },
-  },
-  {
-    title: "Normal operations",
-    caption: "Clear morning. The backend reports low attenuation and asks for nothing. Buses follow the simulated timetable.",
-    ms: 5000,
-    run: () => S().setScenario("fog", 0, "clear"),
-  },
-  {
-    title: "Select the roadside camera",
-    caption: "The camera panel shows the clear reference beside the live frame. Drag the divider to compare.",
-    ms: 5500,
-    run: () => {
-      S().selectCamera(true);
-      S().setTab("camera");
-      S().setCameraView("compare");
-      map()?.focusS1();
-    },
-  },
-  {
-    title: "Depth Anything 3",
-    caption: "DA3 estimated relative depth for this scene once, at calibration. Fog attenuates light exponentially with that depth.",
-    ms: 5500,
-    run: () => S().setCameraView("depth"),
   },
   {
     title: "Fog rolls in",
-    caption: "The digital twin raises fog density. Every reading comes back from the real model through /v1/review.",
-    ms: 7500,
-    run: () => {
-      S().setCameraView("compare");
-      return rampDensity(0.85, 6500);
-    },
+    caption: "The camera's view fades. Every reading comes back from the real vision model, not from the slider.",
+    ms: 8000,
+    run: () => rampDensity(0.85, 7000),
   },
   {
-    title: "Distant landmarks disappear first",
-    caption: "Near landmarks keep about 61% of their contrast. Far landmarks keep about 8%. That depth pattern is the signature of haze.",
+    title: "A warning anyone can read",
+    caption: "Plain words, the distance, and what to do. It can also speak, in English or Hindi.",
     ms: 6500,
-    run: () => S().setCameraView("current"),
   },
   {
-    title: "Affected road segment",
-    caption: "S1 is flagged. Its stops are marked on the map and the status is shown with icons and patterns, not colour alone.",
-    ms: 5500,
-    run: () => map()?.focusS1(),
-  },
-  {
-    title: "Which buses are exposed",
-    caption: "BUS-7 and BUS-9 travel S1. BUS-2 uses the Hill bypass (S4) and is not flagged, even during a severe incident.",
-    ms: 6000,
-    run: () => {
-      map()?.overview();
-      S().setFocusBus("BUS-2");
-    },
-  },
-  {
-    title: "AI investigation",
-    caption: "Four read-only tools check the camera, test fog against a camera fault, trace routes and run a counterfactual. No tool can act.",
+    title: "How it knows",
+    caption: "It compares today's frame with a clear-day photo. Far landmarks fade first, so this is fog, not a dirty lens.",
     ms: 8000,
     run: () => {
-      S().setFocusBus(null);
-      S().setTab("investigation");
+      S().setCameraView("compare");
+      S().setWhyOpen(true);
     },
   },
   {
-    title: "Dispatcher decides",
-    caption: "Pick a delay, then click Approve. The demo continues when a human approves.",
+    title: "The school dispatcher",
+    caption: "BUS-7 and BUS-9 use the foggy road. BUS-2 takes the bypass and is not flagged.",
+    ms: 7000,
+    run: () => {
+      S().setWhyOpen(false);
+      go("#/dispatch");
+      setTimeout(() => map()?.focusS1(), 600);
+    },
+  },
+  {
+    title: "AI investigation, read-only",
+    caption: "Four tools check the camera, test fog against a fault, trace the routes and run a what-if. None of them can act.",
+    ms: 8000,
+    run: () => S().setTab("investigation"),
+  },
+  {
+    title: "A human decides",
+    caption: "Pick a delay and click Approve. The demo continues after the dispatcher's click.",
     ms: 0,
     waitFor: "approval",
     run: () => S().setDrawer(true),
   },
   {
-    title: "Parent notification preview",
-    caption: "The backend returns an English and Hindi preview. It is marked preview-only. Nothing is sent.",
+    title: "Parents are told",
+    caption: "The backend returns an English and Hindi message. Here it is a preview: nothing is sent.",
     ms: 7000,
     run: () => {
       S().setDrawer(false);
@@ -123,28 +102,28 @@ export const STEPS: Step[] = [
     },
   },
   {
-    title: "Camera obstruction",
-    caption: "Now the lens is covered. A black frame could look like 'no fog'. DRISHTI refuses to guess.",
-    ms: 6000,
+    title: "The bus driver's screen",
+    caption: "The driver sees the fog ahead and the new pickup time approved by the school.",
+    ms: 7000,
     run: () => {
       S().setParentOpen(false);
-      S().setTab("camera");
-      S().setScenario("blocked", 0, "blocked");
+      go("#/");
+      S().setTravelMode("bus");
     },
   },
   {
-    title: "Uncertainty handling",
-    caption: "Status is UNKNOWN, the investigation stops at check_camera, and approval is disabled until someone verifies the camera.",
-    ms: 6500,
-    run: () => S().setTab("investigation"),
+    title: "Camera blocked",
+    caption: "If the lens is covered, DRISHTI says it can't see. It keeps the earlier warning and never shows 'clear'.",
+    ms: 7500,
+    run: () => S().setScenario("blocked", 0, "blocked"),
   },
   {
-    title: "Recovery, over time",
-    caption: "The timeline shows the warning stays latched through the outage and only clears after three low-attenuation samples.",
+    title: "Fog lifts",
+    caption: "Once usable frames read clear again, the warning clears. Roadside cameras, plain warnings, a human in charge.",
     ms: 8000,
     run: () => {
+      S().setTravelMode("walk");
       S().setScenario("fog", 0.05, "recovery");
-      S().setTab("timeline");
     },
   },
 ];

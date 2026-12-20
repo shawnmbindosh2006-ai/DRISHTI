@@ -6,7 +6,7 @@ import { fmtTime } from "../data/network";
 import { useStore } from "../state/store";
 import { Logo, Tip } from "./ui";
 
-export function TopBar({ onDemo }: { onDemo(): void }) {
+export function TopBar({ onDemo, nav }: { onDemo(): void; nav?: React.ReactNode }) {
   const mode = useStore((s) => s.mode);
   const setMode = useStore((s) => s.setMode);
   const sim = useStore((s) => s.simMinutes);
@@ -28,8 +28,9 @@ export function TopBar({ onDemo }: { onDemo(): void }) {
         </div>
       </div>
 
-      <div className="mx-2 hidden h-6 w-px bg-line xl:block" />
-      <div className="hidden items-center gap-2 text-[11.5px] whitespace-nowrap text-fg-2 xl:flex">
+      {nav && <div className="ml-1">{nav}</div>}
+      <div className="mx-2 hidden h-6 w-px bg-line 2xl:block" />
+      <div className="hidden items-center gap-2 text-[11.5px] whitespace-nowrap text-fg-2 2xl:flex">
         <span className="rounded-[4px] border border-warn/35 px-1.5 py-px font-mono text-[9.5px] font-semibold tracking-[0.08em] text-warn/90">
           SIMULATED OPERATIONS
         </span>

@@ -62,6 +62,12 @@ interface State {
   playing: boolean;
   lang: "en" | "hi";
   cameraView: "compare" | "current" | "depth";
+  travelMode: "bus" | "car" | "cycle" | "walk";
+  whyOpen: boolean;
+  demoActive: boolean;
+  setTravelMode(m: "bus" | "car" | "cycle" | "walk"): void;
+  setWhyOpen(o: boolean): void;
+  setDemoActive(o: boolean): void;
   setCameraView(v: "compare" | "current" | "depth"): void;
   setMode(m: DataMode): void;
   setScenario(s: Scenario, density?: number, presetId?: string | null): void;
@@ -103,6 +109,12 @@ export const useStore = create<State>((set, get) => ({
   playing: true,
   lang: "en",
   cameraView: "compare",
+  travelMode: "car",
+  whyOpen: false,
+  demoActive: false,
+  setTravelMode: (travelMode) => set({ travelMode }),
+  setWhyOpen: (whyOpen) => set({ whyOpen }),
+  setDemoActive: (demoActive) => set({ demoActive }),
   setCameraView: (cameraView) => set({ cameraView }),
   setMode: (mode) => {
     set({ mode, approval: { state: "idle" }, drawerOpen: false });
@@ -154,6 +166,7 @@ export const useStore = create<State>((set, get) => ({
       tab: "camera",
       focusBus: null,
       cameraSelected: true,
+      whyOpen: false,
     }),
 }));
 

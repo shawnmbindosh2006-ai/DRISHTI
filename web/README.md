@@ -2,7 +2,7 @@
 
 Dispatcher and parent frontend for **DRISHTI** · Team Arctic_FROGs · AWS × WeMakeDevs Winter Hacks 2026.
 
-It opens straight into a map of a simulated school-bus network in Sonipat, Haryana. A fog slider drives the backend's real vision model through `POST /v1/review`. The interface shows which buses are exposed, why BUS-2 is not, the agent's read-only investigation, and a human approval that produces a bilingual **preview**. Nothing is sent to anyone.
+It opens on a **live 3D road view** for people on the move (school bus driver, car, cycle, walking): one plain warning, the distance to the foggy stretch, what to do, and optional voice alerts in English or Hindi. A **Dispatcher** tab shows the map of a simulated school-bus network in Sonipat, Haryana, and a **Parent** tab shows the family's phone. A fog slider drives the backend's real vision model through `POST /v1/review`. The interface shows which buses are exposed, why BUS-2 is not, the agent's read-only investigation, and a human approval that produces a bilingual **preview**. Nothing is sent to anyone.
 
 ![Dense fog: S1 flagged, BUS-7 and BUS-9 exposed, BUS-2 not flagged](docs/screenshots/02-dense-fog.png)
 
@@ -56,6 +56,8 @@ The fog slider is labelled **simulation input**; the badge beside it is **model 
 
 ## Features
 
+- **Road view (home, `#/`).** Three.js scene of the road ahead with the traveller's vehicle, traffic, streetlights and roadside landmarks. Fog thickness follows the backend's measured far-band contrast (`density = −ln(retention_far) / 280 m`), so the 3D view is driven by the model output, not the slider. A navigation-style marker floats over the camera stretch. Plain status words (Clear / Reduced / Poor / No reading), mode-specific tips, a school-bus card for drivers and parents, voice alerts at 500 m, 200 m and on entry (browser speech), EN/हिंदी, and a "Why?" sheet with the camera evidence. With no reading it says "Camera ahead can't see" and keeps the last measurement visible.
+
 - **Command centre.** MapLibre map with routes (BUS-7 S2→S1, BUS-9 S3→S1, BUS-2 S4), animated buses, stops, school, CAM-01 with its view cone, the S1 incident highlight and a fog field. Without basemap tiles it draws a local survey grid; without WebGL it switches to an SVG schematic.
 - **Camera intelligence.** Draggable reference/current comparison (keyboard accessible), DA3 depth view, near/middle/far retention, camera health, depth-pattern fit, frame age, planner and source.
 - **Winter digital twin.** Native range control (0–1, step 0.05) and presets: clear, light, moderate, dense, sudden drop, obstruction, partial cover, blur, glare, stale feed, recovery.
@@ -64,7 +66,7 @@ The fog slider is labelled **simulation input**; the badge beside it is **model 
 - **Human in the loop.** The review drawer has evidence, affected departures with proposed times, a 5–30 minute delay choice and `POST /v1/approve`. It handles expiry, rejected and conflicting approvals, and lets you re-run the review. Approval is disabled for UNKNOWN or non-review actions.
 - **Latched warning.** A camera fault never visually clears an earlier AMBER/RED decision. It is held until a usable frame reads GREEN.
 - **Parent view.** Phone overlay or a standalone `#/parent` route, with fictitious children, scheduled and updated pickup, bus progress, EN/हिंदी, acknowledgement and history. "Listen" uses the browser's own speech synthesis (not Polly) where available. It is kept in sync across tabs with BroadcastChannel.
-- **Guided demo.** 14 captioned steps, about 90 seconds, with keyboard control (← → space). It pauses for the human approval click. Includes replay and exit.
+- **Guided demo.** 11 captioned steps, about 90 seconds, moving from the road view to the dispatcher, the parent phone and back to the bus driver. Keyboard control (← → space), pauses for the human approval click, replay and exit.
 
 ## AWS
 
@@ -78,7 +80,7 @@ npm run typecheck
 PW_CHANNEL=chrome npm run test:e2e   # or: npx playwright install chromium && npm run test:e2e
 ```
 
-Playwright runs the full fog → review → approval → parent flow, obstruction handling, timeline phases and the Hindi parent route at 1440, 1280, 768 and 375 px (24 tests). `node scripts/shot.mjs <url> <out.png> <w> <h>` takes ad-hoc screenshots.
+Playwright runs the road view, the full fog → review → approval → parent flow, obstruction handling, timeline phases and the Hindi parent route at 1440, 1280, 768 and 375 px (40 tests). `node scripts/shot.mjs <url> <out.png> <w> <h>` takes ad-hoc screenshots.
 
 ## Structure
 
@@ -88,13 +90,14 @@ src/data/       network.ts (segments, stops, buses, timetable), encoded.ts (OSRM
 src/state/      store.ts (Zustand)
 src/components/ MapView, CameraPanel, InvestigationPanel, TimelinePanel, ReviewDrawer, FleetPanel, TwinDock, TopBar
 src/parent/     ParentApp.tsx
+src/road/       RoadScene.ts (Three.js scene), RoadView.tsx (HUD, modes, voice), advice.ts (EN/HI wording)
 src/demo/       DemoController.tsx
 public/sample/  recorded backend outputs
 ```
 
 ## Credits and licences
 
-- [React](https://react.dev) (MIT), [Vite](https://vite.dev) (MIT), [TypeScript](https://www.typescriptlang.org) (Apache-2.0), [Tailwind CSS](https://tailwindcss.com) (MIT), [Motion](https://motion.dev) (MIT), [Zustand](https://github.com/pmndrs/zustand) (MIT), [TanStack Query](https://tanstack.com/query) (MIT), [Lucide](https://lucide.dev) (ISC), [Recharts](https://recharts.org) (MIT), [clsx](https://github.com/lukeed/clsx) (MIT), [Playwright](https://playwright.dev) (Apache-2.0).
+- [React](https://react.dev) (MIT), [Vite](https://vite.dev) (MIT), [TypeScript](https://www.typescriptlang.org) (Apache-2.0), [Tailwind CSS](https://tailwindcss.com) (MIT), [Motion](https://motion.dev) (MIT), [Zustand](https://github.com/pmndrs/zustand) (MIT), [TanStack Query](https://tanstack.com/query) (MIT), [Lucide](https://lucide.dev) (ISC), [Recharts](https://recharts.org) (MIT), [clsx](https://github.com/lukeed/clsx) (MIT), [Playwright](https://playwright.dev) (Apache-2.0), [three.js](https://threejs.org) (MIT).
 - [MapLibre GL JS](https://maplibre.org) (BSD-3-Clause). Basemap tiles from [OpenFreeMap](https://openfreemap.org) using OpenMapTiles data, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
 - Road geometry from the [OSRM](https://project-osrm.org) demo server over OpenStreetMap data (ODbL), fetched 20 Dec 2026 and bundled in `src/data/encoded.ts`.
 - Fonts: [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL 1.1) via Fontsource.

@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { CloudFog } from "lucide-react";
+import { useState } from "react";
 import type { ReviewResponse } from "../api/types";
 import { PRESETS, useStore } from "../state/store";
 import { StatusBadge } from "./ui";
@@ -11,6 +12,8 @@ export function TwinDock({ review, loading }: { review?: ReviewResponse; loading
   const setDensity = useStore((s) => s.setDensity);
   const setScenario = useStore((s) => s.setScenario);
   const fault = !["fog", "partial", "glare"].includes(scenario);
+  const [more, setMore] = useState(false);
+  const shown = more ? PRESETS : PRESETS.filter((p) => ["clear", "dense", "blocked", "recovery"].includes(p.id) || p.id === presetId);
 
   return (
     <div className="pointer-events-auto rounded-lg border border-line-strong bg-ink-900/95 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-sm">
@@ -54,7 +57,7 @@ export function TwinDock({ review, loading }: { review?: ReviewResponse; loading
         </div>
       </div>
       <div className="scroll-thin flex gap-1.5 overflow-x-auto border-t border-line px-3 py-2" role="group" aria-label="Scenario presets">
-        {PRESETS.map((p) => (
+        {shown.map((p) => (
           <button
             key={p.id}
             onClick={() => setScenario(p.scenario, p.density, p.id)}
@@ -69,6 +72,9 @@ export function TwinDock({ review, loading }: { review?: ReviewResponse; loading
             {p.label}
           </button>
         ))}
+        <button onClick={() => setMore(!more)} className="shrink-0 rounded-[5px] px-2 py-1 text-[11.5px] text-ice" aria-expanded={more}>
+          {more ? "Fewer" : "More scenarios…"}
+        </button>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, Camera, ExternalLink, History, X } from "lucide-react";
+import { Activity, Camera, Clapperboard, ExternalLink, History, X } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useReview, useReviewLog } from "./api/hooks";
 import { CameraPanel } from "./components/CameraPanel";
@@ -13,6 +13,8 @@ import { Logo } from "./components/ui";
 import { DemoController } from "./demo/DemoController";
 import { useBroadcastDispatcher, useBroadcastParent } from "./lib/sync";
 import { ParentApp } from "./parent/ParentApp";
+import { NavTabs, type Route } from "./components/NavTabs";
+import { RoadView } from "./road/RoadView";
 import { useStore, type InspectorTab } from "./state/store";
 
 const MapView = lazy(() => import("./components/MapView").then((m) => ({ default: m.MapView })));
@@ -37,14 +39,14 @@ class Boundary extends Component<{ children: ReactNode; label: string }, { err: 
   }
 }
 
-function useHashRoute() {
+function useHashRoute(): Route {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
     const f = () => setHash(window.location.hash);
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
-  return hash.startsWith("#/parent") ? "parent" : "command";
+  return hash.startsWith("#/parent") ? "parent" : hash.startsWith("#/dispatch") ? "dispatch" : "road";
 }
 
 function useIsMobile() {
@@ -129,21 +131,18 @@ function Inspector() {
 }
 
 function CommandCentre() {
-  useSimClock();
-  useBroadcastDispatcher();
   const q = useReview();
-  useReviewLog(q);
   const review = q.isError ? undefined : q.data;
   const parentOpen = useStore((s) => s.parentOpen);
   const setParentOpen = useStore((s) => s.setParentOpen);
-  const [demo, setDemo] = useState(false);
+  const setDemo = useStore((s) => s.setDemoActive);
   const isMobile = useIsMobile();
   const setDrawer = useStore((s) => s.setDrawer);
   const approval = useStore((s) => s.approval);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <TopBar onDemo={() => setDemo(true)} />
+      <TopBar onDemo={() => setDemo(true)} nav={<NavTabs route="dispatch" />} />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-16 lg:flex-row lg:overflow-hidden lg:pb-0">
         {/* Left: decision + fleet */}
         <aside className="order-2 flex shrink-0 flex-col border-line bg-ink-900 lg:order-1 lg:w-[316px] lg:border-r">
@@ -204,7 +203,6 @@ function CommandCentre() {
         </div>
       )}
       <ReviewDrawer review={review} />
-      <DemoController active={demo} onExit={() => setDemo(false)} />
 
       <AnimatePresence>
         {parentOpen && (
@@ -226,7 +224,7 @@ function CommandCentre() {
               <div className="mb-2 flex items-center justify-between text-[12px] text-fg-2">
                 <span>Parent phone · preview</span>
                 <span className="flex items-center gap-3">
-                  <a href="#/parent" target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-fg">
+                  <a href="#/parent?follow=1" target="_blank" className="flex items-center gap-1 hover:text-fg">
                     Open in new tab <ExternalLink size={12} />
                   </a>
                   <button onClick={() => setParentOpen(false)} aria-label="Close parent preview" className="hover:text-fg">
@@ -245,16 +243,83 @@ function CommandCentre() {
   );
 }
 
-function ParentRoute() {
-  useBroadcastParent();
+function ParentRoute({ standalone }: { standalone: boolean }) {
   return (
-    <div className="mx-auto h-dvh max-w-[480px]">
-      <ParentApp />
+    <div className="flex h-dvh flex-col bg-ink-900">
+      {!standalone && (
+        <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-3">
+          <Logo size={24} />
+          <NavTabs route="parent" />
+        </header>
+      )}
+      <div className="mx-auto min-h-0 w-full max-w-[480px] flex-1">
+        <ParentApp />
+      </div>
     </div>
   );
 }
 
+function RoadRoute() {
+  const q = useReview();
+  return (
+    <div className="flex h-dvh flex-col">
+      <header className="relative z-20 flex h-12 shrink-0 items-center gap-2.5 border-b border-line bg-ink-900 px-3">
+        <Logo size={24} />
+        <div className="hidden leading-none min-[420px]:block">
+          <div className="text-[13.5px] font-bold tracking-[0.16em]">DRISHTI</div>
+          <div className="mt-0.5 hidden text-[10px] text-fg-3 md:block">Fog alerts from roadside cameras</div>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <NavTabs route="road" />
+          <button
+            onClick={() => useStore.getState().setDemoActive(true)}
+            className="flex items-center gap-1.5 rounded-md bg-ice px-2.5 py-1.5 text-[12px] font-semibold whitespace-nowrap text-ink-900 hover:bg-[#7fe4f9]"
+            aria-label="Guided demo"
+          >
+            <Clapperboard size={14} /> <span className="hidden md:inline">Guided demo</span>
+          </button>
+        </div>
+      </header>
+      <main className="relative min-h-0 flex-1">
+        <Boundary label="Road view">
+          <RoadView review={q.isError ? undefined : q.data} loading={q.isFetching} />
+        </Boundary>
+      </main>
+    </div>
+  );
+}
+
+/** Shared engine for every view in this tab: clock, review logging, cross-tab sync. */
+function Shell({ children, follower }: { children: ReactNode; follower: boolean }) {
+  useSimClock();
+  const q = useReview();
+  useReviewLog(q);
+  const demo = useStore((s) => s.demoActive);
+  const setDemo = useStore((s) => s.setDemoActive);
+  return (
+    <>
+      {follower ? <Follower /> : <Leader />}
+      {children}
+      {!follower && <DemoController active={demo} onExit={() => setDemo(false)} />}
+    </>
+  );
+}
+function Leader() {
+  useBroadcastDispatcher();
+  return null;
+}
+function Follower() {
+  useBroadcastParent();
+  return null;
+}
+
 export default function App() {
   const route = useHashRoute();
-  return route === "parent" ? <ParentRoute /> : <CommandCentre />;
+  // A parent page opened in a separate tab follows the dispatcher tab.
+  const [standaloneParent] = useState(() => window.location.hash.startsWith("#/parent") && window.location.hash.includes("follow"));
+  return (
+    <Shell follower={standaloneParent}>
+      {route === "parent" ? <ParentRoute standalone={standaloneParent} /> : route === "dispatch" ? <CommandCentre /> : <RoadRoute />}
+    </Shell>
+  );
 }

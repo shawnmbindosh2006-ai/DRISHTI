@@ -66,8 +66,8 @@ export function useReviewLog(q: ReturnType<typeof useReview>) {
           status: d.status,
           text:
             d.status === "UNKNOWN"
-              ? `${d.camera}: evidence unavailable — ${d.reason}`
-              : `${d.camera}: ${d.status}${d.affected.length ? ` · ${d.affected.join(", ")} exposed on S1` : ""}`,
+              ? `${d.camera}: no reading — ${d.reason}`
+              : `${d.camera}: ${{ GREEN: "clear", AMBER: "reduced visibility", RED: "poor visibility", UNKNOWN: "no reading" }[d.status]}${d.affected.length ? ` · ${d.affected.join(", ")} on the foggy road` : ""}`,
         });
       }
       prev.current = sig;

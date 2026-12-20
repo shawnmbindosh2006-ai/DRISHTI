@@ -2,19 +2,19 @@ import type { Action, Phase, Status } from "../api/types";
 
 export const STATUS_META: Record<Status, { label: string; short: string; color: string; desc: string }> = {
   GREEN: {
-    label: "Low attenuation",
+    label: "Clear visibility",
     short: "LOW",
     color: "var(--c-ok)",
     desc: "Far-band contrast close to the clear reference. Not a safety clearance.",
   },
   AMBER: {
-    label: "Moderate attenuation",
+    label: "Reduced visibility",
     short: "MODERATE",
     color: "var(--c-warn)",
     desc: "Distant landmarks are losing contrast in a depth-dependent pattern.",
   },
   RED: {
-    label: "Severe attenuation",
+    label: "Poor visibility",
     short: "SEVERE",
     color: "var(--c-crit)",
     desc: "Distant landmarks have largely faded; depth pattern matches haze.",
@@ -28,12 +28,12 @@ export const STATUS_META: Record<Status, { label: string; short: string; color: 
 };
 
 export const ACTION_META: Record<Action, { label: string; desc: string }> = {
-  MONITOR: { label: "Continue monitoring", desc: "No departure review requested." },
+  MONITOR: { label: "Keep watching", desc: "No departure review requested." },
   VERIFY_CAMERA: {
     label: "Verify camera",
     desc: "Evidence unavailable. Send someone to check the camera; delay approval is disabled.",
   },
-  REQUEST_REVIEW: { label: "Dispatcher review", desc: "Review departures on the affected segment." },
+  REQUEST_REVIEW: { label: "Review departures", desc: "Review departures on the affected segment." },
 };
 
 export const PHASE_META: Record<Phase, { label: string; color: string; desc: string }> = {

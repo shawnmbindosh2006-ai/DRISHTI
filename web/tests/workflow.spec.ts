@@ -3,14 +3,14 @@ import { expect, test } from "@playwright/test";
 // All tests run in SAMPLE mode: outputs recorded from the real backend.
 
 test("opens straight into the command centre with simulation labels", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/dispatch");
   await expect(page.getByText("CURRENT DECISION · CAM-01", { exact: false })).toBeVisible();
   await expect(page.getByText("No departure review requested.")).toBeVisible();
   await expect(page.getByText("SYNTHETIC SCENE")).toBeVisible();
 });
 
 test("dense fog flags BUS-7 and BUS-9 but never BUS-2", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/dispatch");
   await page.getByRole("button", { name: "Dense fog" }).first().click();
   await expect(page.getByRole("button", { name: /Review 2 departures/ }).first()).toBeVisible();
   const bus2 = page.locator("li", { hasText: "BUS-2" }).first();
@@ -19,7 +19,7 @@ test("dense fog flags BUS-7 and BUS-9 but never BUS-2", async ({ page }) => {
 });
 
 test("dispatcher approval returns a preview-only bilingual message", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/dispatch");
   await page.getByRole("button", { name: "Dense fog" }).first().click();
   await page.getByRole("button", { name: /Review 2 departures/ }).first().click();
   await page.getByRole("radio", { name: "10m" }).click();
@@ -32,7 +32,7 @@ test("dispatcher approval returns a preview-only bilingual message", async ({ pa
 });
 
 test("camera obstruction abstains, disables approval and holds the earlier warning", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/dispatch");
   await page.getByRole("button", { name: "Dense fog" }).first().click();
   await expect(page.getByRole("button", { name: /Review 2 departures/ }).first()).toBeVisible();
   await page.getByRole("button", { name: "Camera obstruction" }).first().click();
@@ -41,7 +41,7 @@ test("camera obstruction abstains, disables approval and holds the earlier warni
 });
 
 test("timeline shows the backend's phases for the contract example", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/dispatch");
   await page.getByRole("tab", { name: /Timeline/ }).click();
   await page.getByRole("button", { name: "Contract example" }).click();
   const slider = page.getByRole("slider", { name: "Timeline sample" });
@@ -57,4 +57,36 @@ test("parent route renders standalone in Hindi", async ({ page }) => {
   await page.getByRole("radio", { name: "हिं" }).click();
   await expect(page.getByText("स्कूल बस").first()).toBeVisible();
   await expect(page.getByText("स्कूल से कोई बदलाव नहीं")).toBeVisible();
+});
+
+test.describe("road view", () => {
+  test("opens on the traveller view and warns in plain words", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Camera ahead sees clearly" })).toBeVisible();
+    await page.getByRole("button", { name: "Demo controls" }).click();
+    await page.getByRole("button", { name: "Dense fog" }).click();
+    await expect(page.getByRole("heading", { name: "Thick fog ahead" })).toBeVisible();
+    await expect(page.getByText("Slow down", { exact: true })).toBeVisible();
+  });
+
+  test("walk mode shows the child's bus and Hindi works", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("radio", { name: /Walk/ }).click();
+    await expect(page.getByText(/Aarav's bus/)).toBeVisible();
+    await page.getByRole("radio", { name: "हिं" }).first().click();
+    await expect(page.getByRole("heading", { name: "आगे कैमरे में साफ़ दिख रहा है" })).toBeVisible();
+  });
+
+  test("blocked camera says it can't see, never clear", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Demo controls" }).click();
+    await page.getByRole("button", { name: "Camera obstruction" }).click();
+    await expect(page.getByRole("heading", { name: "Camera ahead can't see" })).toBeVisible();
+  });
+
+  test("Why? explains the evidence", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Why\?/ }).click();
+    await expect(page.getByText("How DRISHTI knows")).toBeVisible();
+  });
 });

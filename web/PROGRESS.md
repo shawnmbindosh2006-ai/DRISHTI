@@ -18,6 +18,10 @@ Updated 20 Dec 2026, ~12:30 IST.
 - [x] Responsive 1440/1280/768/375; Playwright suite (24 passing)
 - [x] Amplify build config (`amplify.yml`)
 
+- [x] Road view for travellers (3D, four modes, voice, Hindi, Why? sheet) as the home screen
+- [x] Plain-language statuses across the app; technical details behind toggles; 4 main presets
+- [x] Guided demo spans road → dispatcher → parent → bus driver; 40 Playwright tests passing
+
 ## Next
 1. Push branch (blocked: GitHub not linked for the Claude session at time of writing).
 2. Deploy `web/` to Amplify Hosting and add the URL to the root README.
