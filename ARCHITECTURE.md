@@ -3,6 +3,57 @@
 *Verified 20 Dec 2026. Every claim below was produced by a command in this
 repository; the exact command is named next to each one.*
 
+## At a glance
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser · React app (web/)"]
+    UI["Road view · Dispatcher · Parent preview"]
+  end
+  subgraph Hosting["AWS Amplify Hosting · spec only, not deployed"]
+    AMP["Static web/dist · SAMPLE mode by default"]
+  end
+  subgraph API["Amazon API Gateway HTTP API · IAM authorizer"]
+    R["POST /v1/review"]
+    A["POST /v1/approve"]
+    T["POST /v1/timeline · /v1/corridor"]
+  end
+  subgraph Fn["AWS Lambda · dispatch · python3.12 · X-Ray"]
+    CV["DA3 depth + contrast retention + classifier"]
+    AG["Read-only agent: camera health, compare, trace_routes, simulate"]
+    HA["Human approval gate: unexpired, affected incident only"]
+  end
+  DDB[("Amazon DynamoDB · incidents · conditional writes · TTL")]
+  S3[("Amazon S3 · private · preview/* audio · presigned 120 s")]
+  POL["Amazon Polly · hi-IN parent audio"]
+  BR["Amazon Bedrock Converse · optional planner"]
+  CW["Amazon CloudWatch · Powertools JSON logs + EMF metrics"]
+
+  UI --> AMP
+  UI -- "SigV4" --> R & A & T
+  R --> CV --> AG
+  AG -. "optional" .-> BR
+  R -- "record incident" --> DDB
+  A --> HA
+  HA -- "conditional update" --> DDB
+  HA -- "preview only, nothing sent" --> POL --> S3
+  Fn --> CW
+```
+
+The agent has no approval tool: only the dispatcher's `POST /v1/approve` can
+create a delay preview, and only for an unexpired incident that affects the
+chosen buses. Parent messages are previews; no SMS or push is sent.
+
+## Status of each AWS component
+
+| Status | Components | Evidence |
+| --- | --- | --- |
+| **Implemented and tested** | Lambda handler, AWS Lambda Powertools JSON logging, CloudWatch Embedded Metric Format (namespace `MargDrishti`), SAM template, deployment package | `python aws_check.py`, `sam validate --lint`, `sam build` |
+| **Locally emulated** | DynamoDB (conditional writes, retry caching, conflict rejection), S3 (private preview objects) | Moto inside `aws_check.py` |
+| **Configured, not exercised** | API Gateway IAM authorizer, X-Ray active tracing, log group with 7-day retention, IAM least-privilege policies, Amazon Polly (stubbed in tests), Amplify Hosting build spec | Defined in `template.yaml` and `amplify.yml`; needs a real deployment to exercise |
+| **Optional** | Amazon Bedrock Converse planner | Off unless the `ModelId` parameter is set; the local policy planner is used otherwise |
+| **Actually deployed** | **None** | No stack has been created from this repository |
+
 ## Request path
 
 ```
@@ -22,7 +73,7 @@ AWS Lambda  "dispatch"  (python3.12, 1024 MB, 28 s, X-Ray active)
    ├── Amazon Bedrock    optional Converse tool-use planner (MODEL_ID parameter)
    └── Amazon CloudWatch Powertools JSON logs + embedded metrics (namespace "MargDrishti")
 
-AWS Amplify Hosting  serves web/dist  (monorepo root `web`, see web/amplify.yml)
+AWS Amplify Hosting  serves web/dist  (monorepo root `web`, build spec in the root amplify.yml)
 ```
 
 ## What each service actually does
@@ -38,7 +89,7 @@ AWS Amplify Hosting  serves web/dist  (monorepo root `web`, see web/amplify.yml)
 | **CloudWatch** | Operational evidence | Powertools `Logger` (JSON) and `Metrics` (EMF): `ReviewUNKNOWN`, `PreviewRequests`; log group retained 7 days |
 | **X-Ray** | Per-request traces through the handler | `Tracing: Active` |
 | **IAM** | Least privilege | Table-scoped DynamoDB actions, `preview/*`-scoped S3 actions, Bedrock scoped to the one model ARN |
-| **Amplify Hosting** | Serves the frontend | `web/amplify.yml`, build `npm ci && npm run build`, artifacts `web/dist` |
+| **Amplify Hosting** | Serves the frontend | root `amplify.yml` (monorepo, appRoot `web`, Node 22), build `npm ci && npm run build`, artifacts `web/dist` |
 
 ## Verification status
 

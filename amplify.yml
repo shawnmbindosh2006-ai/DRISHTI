@@ -1,0 +1,29 @@
+# AWS Amplify Hosting build spec. Monorepo format: Amplify reads this file from
+# the repository root and builds the app in web/. When connecting the repo in
+# the Amplify console, tick "monorepo" and enter web as the app root
+# (this sets AMPLIFY_MONOREPO_APP_ROOT=web).
+# Vite 8 needs Node 20.19+ or 22.12+, so pin Node 22 in the build image.
+# Routing is hash-based (#/dispatch), so no rewrite rules are needed.
+# The hosted build defaults to SAMPLE mode and needs no backend.
+version: 1
+applications:
+  - appRoot: web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm install 22
+            - nvm use 22
+            - node --version
+            - npm ci
+        build:
+          commands:
+            - nvm use 22
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*

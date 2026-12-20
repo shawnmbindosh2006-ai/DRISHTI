@@ -160,7 +160,7 @@ function CommandCentre() {
         {/* Left: decision + fleet */}
         <aside className="order-2 flex shrink-0 flex-col border-line bg-ink-900 lg:order-1 lg:w-[316px] lg:border-r">
           <div className="scroll-thin lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-            <DecisionCard review={review} loading={q.isFetching} />
+            <DecisionCard review={review} loading={q.isFetching} failed={q.isError} />
             <FleetList review={review} />
             <EventLog />
           </div>
