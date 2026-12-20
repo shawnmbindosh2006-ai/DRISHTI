@@ -63,8 +63,17 @@ def train(custom=None, out=ROOT):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--camera", nargs=2, metavar=("IMAGE","DEPTH_NPY"))
+    p.add_argument("--demo",action="store_true")
     args=p.parse_args()
-    if args.camera:
+    if args.demo:
+        from vision import calibrated_fixture
+        import shutil
+        target=ROOT/"runs"/"da3"
+        train(calibrated_fixture(),target)
+        shutil.copyfile(target/"model.json",ROOT/"camera_model.json")
+        shutil.copyfile(target/"evaluation.json",ROOT/"camera_eval.json")
+    elif args.camera:
         train(reference(*args.camera),ROOT/"runs")
     else:
         train()
+

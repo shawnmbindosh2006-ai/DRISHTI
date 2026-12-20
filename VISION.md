@@ -20,3 +20,8 @@ Use aligned images at matched field of view. Only the classifier head is retrain
 
 ### Small CPU checkpoint
 Install onnxruntime and run `python edge_depth.py data/clear.jpg` instead of depth.py. The script checks the 37 MB ONNX file against its published SHA-256 before inference. It writes runs/depth.npy and a grayscale preview. No photographs are uploaded. [ONNX conversion by ohaiibuzzle](https://huggingface.co/ohaiibuzzle/DA3-ONNX) · Apache 2.0 · Depth Anything 3 © 2025 ByteDance Ltd. and/or its affiliates. The workflow runs on a generated road to verify inference and tensor shape. Accuracy on real cameras is unknown.
+
+## Rebuild the exact demo
+The committed da3.png came from the depth job of GitHub Actions run 50585476285. It is an 8-bit per-scene visualization clipped at the 2nd and 98th percentiles, used as the relative-depth input to the demo. The original ONNX float array is preferred for a new camera.
+
+Run `python edge_depth.py --fixture` to reproduce runs/depth.png. To train on the committed depth map, run `python train.py --demo` followed by `python export_demo.py`. The camera-specific model is camera_model.json. The baseline remains model.json.

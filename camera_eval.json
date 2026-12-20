@@ -1,0 +1,31 @@
+{
+  "domain": "synthetic only",
+  "split": "held-out noise, same camera",
+  "train": 612,
+  "train_abstained": 0,
+  "test": 204,
+  "test_abstained": 0,
+  "accuracy_on_scored": 0.9902,
+  "classes": [
+    "GREEN",
+    "AMBER",
+    "RED"
+  ],
+  "confusion_actual_rows": [
+    [
+      48,
+      0,
+      0
+    ],
+    [
+      0,
+      70,
+      2
+    ],
+    [
+      0,
+      0,
+      84
+    ]
+  ]
+}

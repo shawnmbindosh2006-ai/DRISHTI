@@ -24,8 +24,8 @@ footer{line-height:1.5;font-size:14px} @media(max-width:780px){.grid{grid-templa
 <small>Change visibility on segment S1. Two of the three simulated buses use this road.</small>
 <div class="grid">
 <section>
-<div class="row"><h2>Roadside view</h2><button id="baseline">Show clear reference</button></div>
-<img id="scene" alt="Simulated three-marker road">
+<div class="row"><h2>Roadside view</h2><button id="baseline">Clear reference</button><button id="depth">DA3 depth map</button></div>
+<img id="scene" alt="Simulated road or DA3 relative depth"><small>DA3 Small · Precomputed depth on a synthetic road. Brighter areas indicate greater relative depth.</small>
 <nav id="choices" aria-label="Camera conditions"></nav>
 <label for="density" class="row">Fog density <output id="amount">85%</output></label>
 <input id="density" type="range" min="0" max="100" value="85">
@@ -46,6 +46,7 @@ footer{line-height:1.5;font-size:14px} @media(max-width:780px){.grid{grid-templa
 </main>
 <script>
 const el=id=>document.getElementById(id)
+let depthView=false
 let mode='fog', current, n=0, compare=false, timer
 const modes={clear:'Clear',fog:'Fog',blocked:'Lens covered',blur:'Blur',stale:'Stale'}
 for(const [m,label] of Object.entries(modes)){
@@ -59,10 +60,12 @@ async function post(path,data){
  return result
 }
 function showImage(){
- if(current)el('scene').src=compare?current.reference:current.image
- el('baseline').textContent=compare?'Show current frame':'Show clear reference'
+ el('depth').setAttribute('aria-pressed',String(depthView))
+ if(current)el('scene').src=depthView?current.depth:compare?current.reference:current.image
+ el('baseline').textContent=compare?'Show current frame':'Clear reference'
 }
-el('baseline').onclick=()=>{compare=!compare;showImage()}
+el('baseline').onclick=()=>{depthView=false;compare=!compare;showImage()}
+el('depth').onclick=()=>{compare=false;depthView=!depthView;showImage()}
 const wording={
  check_camera:v=>v.reason+' · '+v.age_seconds+' s old',
  test_haze:v=>'Depth error '+v.depth_error+' vs uniform error '+v.uniform_error,
@@ -72,7 +75,7 @@ const wording={
 function refresh(){
  const seq=++n
  clearTimeout(timer)
- el('review').disabled=true;el('notice').textContent='';compare=false
+ el('review').disabled=true;el('notice').textContent='';compare=false;depthView=false
  el('amount').textContent=el('density').value+'%'
  for(const b of el('choices').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
  el('status').textContent='CHECKING';el('status').className=''
@@ -111,3 +114,4 @@ el('review').onclick=async()=>{
 }
 refresh()
 </script></html>
+

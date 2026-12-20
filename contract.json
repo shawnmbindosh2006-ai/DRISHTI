@@ -40,25 +40,65 @@
     ]
   },
   "response": {
-    "incident": "demo-id",
+    "incident": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "camera": "CAM-01",
     "status": "RED",
-    "retention": [
-      0.62,
-      0.23,
-      0.08
-    ],
+    "reason": "usable",
+    "action": "REQUEST_REVIEW",
     "affected": [
       "BUS-7",
       "BUS-9"
     ],
-    "action": "REQUEST_REVIEW",
+    "retention": [
+      0.614,
+      0.291,
+      0.075
+    ],
+    "source": "synthetic",
+    "planner": "local-policy",
+    "selected_tools": [],
     "trace": [
       {
         "tool": "check_camera",
-        "result": "usable"
+        "result": {
+          "status": "RED",
+          "reason": "usable",
+          "retention": [
+            0.614,
+            0.291,
+            0.075
+          ],
+          "age_seconds": 0
+        }
+      },
+      {
+        "tool": "test_haze",
+        "result": {
+          "best_simulated_density": 0.9,
+          "depth_error": 0.034,
+          "uniform_error": 0.384,
+          "favours_depth": true
+        }
+      },
+      {
+        "tool": "trace_routes",
+        "result": {
+          "buses": [
+            "BUS-7",
+            "BUS-9"
+          ],
+          "stop_visits": 3
+        }
+      },
+      {
+        "tool": "check_alternative",
+        "result": {
+          "simulated_density": 0.45,
+          "simulated_status": "AMBER",
+          "forecast": false
+        }
       }
-    ],
-    "source": "synthetic"
+    ]
   },
   "scenarios": [
     "fog",
@@ -81,15 +121,17 @@
   "approval": {
     "endpoint": "POST /v1/approve",
     "request": {
-      "incident": "demo-id",
+      "incident": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "delay_minutes": 15
     },
     "response": {
       "message": "Pickup delayed by 15 minutes.",
+      "hindi": "स्कूल बस 15 मिनट देर से आएगी।",
       "affected": [
         "BUS-7",
         "BUS-9"
-      ]
+      ],
+      "delivery": "preview-only"
     }
   }
 }

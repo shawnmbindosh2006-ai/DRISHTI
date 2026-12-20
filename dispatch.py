@@ -3,14 +3,15 @@ import base64
 import io
 import json
 import math
-import os
+
 import re
 import time
 import uuid
 import numpy as np
-from vision import ROOT, assess, fixture, simulate, fog, Evidence
+from PIL import Image
+from vision import ROOT, assess, calibrated_fixture, simulate, fog, Evidence
 
-CONTRACT = json.loads((ROOT/"contract.json").read_text())
+CONTRACT = json.loads((ROOT/"contract.json").read_text(encoding="utf-8"))
 TOOLS = {
     "check_camera": "Read frame freshness, evidence status and contrast retention.",
     "test_haze": "Compare depth attenuation to uniform contrast loss.",
@@ -103,10 +104,10 @@ def bedrock_probe(client,model,invoke):
 
 def review(data,client=None,model=None):
     r=normalize(data)
-    ref,depth=fixture()
+    ref,depth=calibrated_fixture()
     frame=simulate(ref,depth,r["scenario"],r["density"])
     age=120 if r["scenario"]=="stale" else r["age_seconds"]
-    status,values,reason=assess(ref,depth,frame,age)
+    status,values,reason=assess(ref,depth,frame,age,ROOT/"camera_model.json")
     trace=[]
     cache={}
     def invoke(name):
@@ -123,7 +124,7 @@ def review(data,client=None,model=None):
             result={"buses":[b["id"] for b in matches],"stop_visits":sum(len(b["stops"]) for b in matches)}
         elif name=="check_alternative":
             b=invoke("test_haze")["best_simulated_density"]/2
-            alt=assess(ref,depth,fog(ref,depth,b))[0]
+            alt=assess(ref,depth,fog(ref,depth,b),model=ROOT/"camera_model.json")[0]
             result={"simulated_density":b,"simulated_status":alt,"forecast":False}
         else:
             raise ValueError("Unknown tool")
@@ -157,7 +158,7 @@ def review(data,client=None,model=None):
     return {"incident":uuid.uuid4().hex,"camera":r["camera"],"status":status,"reason":reason,
             "action":action,"affected":affected,"retention":values,"source":"synthetic",
             "planner":planner,"selected_tools":selected,"trace":trace,"image":png(frame),
-            "reference":png(ref),"expires":int(time.time())+300}
+            "depth":png(Image.fromarray(np.uint8(depth*255))),"reference":png(ref),"expires":int(time.time())+300}
 
 
 def approval_request(data):
@@ -179,3 +180,5 @@ def approve(row,delay):
     return {"message":f"Pickup delayed by {delay} minutes.",
             "hindi":f"स्कूल बस {delay} मिनट देर से आएगी।",
             "affected":row["affected"],"delivery":"preview-only"}
+
+

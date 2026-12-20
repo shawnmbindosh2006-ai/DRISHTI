@@ -124,3 +124,11 @@ def simulate(ref,depth,scenario,density):
         return fog(ref,depth,density)
     return ref.copy()
 
+
+
+def calibrated_fixture():
+    """Known clear fixture, paired with the quantized DA3 output from run 50585476285."""
+    ref,_=fixture(42)
+    with Image.open(ROOT/"da3.png") as depth:
+        z=np.asarray(depth.resize(SIZE),dtype=float)/255
+    return ref,z

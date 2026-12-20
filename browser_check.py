@@ -6,6 +6,9 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={"width":1280,"height":960})
     page.goto(Path("DRISHTI.html").resolve().as_uri())
     expect(page.locator("#status")).to_have_text("RED")
+    page.locator("#depth").click()
+    expect(page.locator("#depth")).to_have_attribute("aria-pressed","true")
+    page.locator("#depth").click()
     page.screenshot(path="lab.png",full_page=True)
     page.locator("#review").click()
     expect(page.locator("#notice")).to_contain_text("15 minutes")
@@ -15,3 +18,4 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Clear",exact=True).click()
     expect(page.locator("#status")).to_have_text("GREEN")
     browser.close()
+
