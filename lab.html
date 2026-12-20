@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRISHTI · Camera lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1a21;color:#eff5f6;font:16px system-ui,sans-serif}
+main{width:min(1120px,92%);margin:38px auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #34454f;padding-bottom:18px}strong{letter-spacing:3px}small,footer{color:#b0c4cd}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-1.6px;margin-bottom:10px}h2{font-size:19px;margin:0 0 15px}p{line-height:1.55}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin:26px 0}section{background:#162932;padding:22px;border:1px solid #304650;border-radius:14px;min-width:0}
+img{width:100%;display:block;border-radius:8px;aspect-ratio:16/9;background:#233d48;margin:16px 0}
+button,select{border:1px solid #516774;background:#203b47;color:inherit;font:inherit;font-size:14px;border-radius:8px;padding:10px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#c8f3df;color:#112b2c}
+button:disabled{opacity:.45;cursor:default}nav{gap:6px;justify-content:flex-start;margin:18px 0}
+input{width:100%;accent-color:#64e8b2;margin:16px 0}#status{font:700 16px monospace;letter-spacing:1px}
+.RED{color:#ff9584}.GREEN{color:#67e3b3}.AMBER{color:#ffc768}.UNKNOWN{color:#d1c5ff}
+progress{accent-color:#73dab5;width:55%;height:12px}.bar{margin:12px 0;font-size:14px}.trace{padding:10px 0;border-top:1px solid #344d57;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.trace b{color:#92d2ef}#review{background:#bcf5de;color:#102b27;font-weight:bold}#notice{color:#f9cb84}
+footer{line-height:1.5;font-size:14px} @media(max-width:780px){.grid{grid-template-columns:1fr}section{padding:16px}main{margin:20px auto}}
+</style>
+<main>
+<header><strong>◉  DRISHTI</strong><small>CAMERA LAB &nbsp; / &nbsp; SIMULATED ROAD &nbsp; / &nbsp; CAM-01</small></header>
+<h1>Which pickups need review?</h1>
+<small>Change visibility on segment S1. Two of the three simulated buses use this road.</small>
+<div class="grid">
+<section>
+<div class="row"><h2>Roadside view</h2><button id="baseline">Show clear reference</button></div>
+<img id="scene" alt="Simulated three-marker road">
+<nav id="choices" aria-label="Camera conditions"></nav>
+<label for="density" class="row">Fog density <output id="amount">85%</output></label>
+<input id="density" type="range" min="0" max="100" value="85">
+<h2>Retained edge contrast</h2>
+<div id="bands"></div>
+</section>
+<section aria-live="polite">
+<div class="row"><small>DISPATCH REVIEW</small><span id="status">LOADING</span></div>
+<h2 id="action" style="margin-top:20px"></h2>
+<p id="impact"></p>
+<div id="trace"></div>
+<p><small id="planner"></small></p>
+<div class="row"><select aria-label="Delay minutes" id="delay"><option value="15">15 minutes</option><option value="30">30 minutes</option></select><button id="review" disabled>Approve delay preview</button></div>
+<p id="notice"></p>
+</section>
+</div>
+<footer>Research prototype · Relative depth bands, no distances in metres. GREEN indicates low simulated attenuation. A dispatcher must check conditions independently. No messages are sent.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+let mode='fog', current, n=0, compare=false, timer
+const modes={clear:'Clear',fog:'Fog',blocked:'Lens covered',blur:'Blur',stale:'Stale'}
+for(const [m,label] of Object.entries(modes)){
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=()=>{mode=m;refresh()};b.dataset.mode=m;el('choices').append(b)
+}
+async function post(path,data){
+ const res=await fetch('/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const result=await res.json()
+ if(!res.ok) throw Error(result.error||'Unavailable')
+ return result
+}
+function showImage(){
+ if(current)el('scene').src=compare?current.reference:current.image
+ el('baseline').textContent=compare?'Show current frame':'Show clear reference'
+}
+el('baseline').onclick=()=>{compare=!compare;showImage()}
+const wording={
+ check_camera:v=>v.reason+' · '+v.age_seconds+' s old',
+ test_haze:v=>'Depth error '+v.depth_error+' vs uniform error '+v.uniform_error,
+ trace_routes:v=>v.buses.length+' buses · '+v.stop_visits+' scheduled stop visits',
+ check_alternative:v=>'At half the fitted density the simulation returns '+v.simulated_status+'. This is not a forecast.'
+}
+function refresh(){
+ const seq=++n
+ clearTimeout(timer)
+ el('review').disabled=true;el('notice').textContent='';compare=false
+ el('amount').textContent=el('density').value+'%'
+ for(const b of el('choices').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+ el('status').textContent='CHECKING';el('status').className=''
+ timer=setTimeout(async()=>{
+ try{
+ const r=await post('review',{scenario:mode,density:Number(el('density').value)/100})
+ if(seq!==n)return
+ current=r;showImage()
+ el('status').textContent=r.status;el('status').className=r.status
+ el('action').textContent={MONITOR:'Continue monitoring',VERIFY_CAMERA:'Verify the camera',REQUEST_REVIEW:'Review this departure'}[r.action]
+ el('impact').textContent=r.affected.length?r.affected.join(' and ')+' use S1. BUS-2 bypasses it.':r.reason==='usable'?'No delay preview requested.':r.reason
+ el('bands').replaceChildren()
+ if(!r.retention.length)el('bands').textContent='Insufficient evidence'
+ r.retention.forEach((v,i)=>{
+ const line=document.createElement('div');line.className='bar row'
+ const p=document.createElement('progress');p.value=Math.min(1,v);p.setAttribute('aria-label',['Near','Middle','Far'][i])
+ line.append(['Near','Middle','Far'][i],p,Math.round(100*v)+'%');el('bands').append(line)
+ })
+ el('trace').replaceChildren()
+ for(const step of r.trace){
+ const div=document.createElement('div');div.className='trace'
+ const title=document.createElement('b');title.textContent=step.tool.replaceAll('_',' ')
+ div.append(title,document.createElement('br'),wording[step.tool](step.result));el('trace').append(div)
+ }
+ el('planner').textContent='Planner · '+r.planner
+ el('review').disabled=r.action!=='REQUEST_REVIEW'
+ }catch(e){if(seq===n){el('notice').textContent=e.message;el('status').textContent='OFFLINE';el('action').textContent='Evidence unavailable';for(const id of ['bands','trace','impact','planner'])el(id).replaceChildren();current=null;el('scene').removeAttribute('src')}}
+ },80)
+}
+el('density').oninput=()=>{mode='fog';refresh()}
+el('review').onclick=async()=>{
+ const seq=n;el('review').disabled=true
+ try{const a=await post('approve',{incident:current.incident,delay_minutes:Number(el('delay').value)})
+ if(seq===n)el('notice').textContent='Preview · '+a.message+' '+a.hindi
+ }catch(e){if(seq===n)el('notice').textContent=e.message}
+}
+refresh()
+</script></html>
