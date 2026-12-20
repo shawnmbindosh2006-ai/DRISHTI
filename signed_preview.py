@@ -1,4 +1,4 @@
-"""Signed smoke test for a deployed MARGA stack."""
+"""Signed smoke test for a deployed MargDrishti stack."""
 import json
 import re
 import sys

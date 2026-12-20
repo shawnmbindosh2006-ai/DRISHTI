@@ -284,7 +284,7 @@ function RoadRoute() {
       <header className="relative z-20 flex h-12 shrink-0 items-center gap-2.5 border-b border-line bg-ink-900 px-3">
         <Logo size={24} />
         <div className="hidden leading-none min-[420px]:block">
-          <div className="text-[13.5px] font-bold tracking-[0.16em]">MARGA</div>
+          <div className="text-[13.5px] font-bold tracking-[0.16em]">MargDrishti</div>
           <div className="mt-0.5 hidden text-[10px] text-fg-3 md:block">Intelligence for the road ahead</div>
         </div>
         <div className="ml-auto flex items-center gap-2">

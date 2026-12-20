@@ -77,7 +77,7 @@ class API(BaseHTTPRequestHandler):
 
 
 if __name__=="__main__":
-    print("MARGA lab   http://127.0.0.1:8765",flush=True)
+    print("MargDrishti lab   http://127.0.0.1:8765",flush=True)
     ThreadingHTTPServer(("127.0.0.1",8765),API).serve_forever()
 
 

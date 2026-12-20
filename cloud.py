@@ -10,8 +10,8 @@ from aws_lambda_powertools import Logger, Metrics
 from aws_lambda_powertools.metrics import MetricUnit
 from dispatch import review, approval_request, approve
 
-log=Logger(service="marga")
-metrics=Metrics(namespace="Marga",service="review")
+log=Logger(service="margdrishti")
+metrics=Metrics(namespace="MargDrishti",service="review")
 
 
 def handle(path,data):

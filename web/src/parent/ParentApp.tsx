@@ -90,7 +90,7 @@ export function ParentApp({ framed }: { framed?: boolean }) {
       <header className="flex items-center gap-2 bg-[#070D16] px-4 pt-3 pb-3 text-white">
         <Logo size={24} />
         <div className="flex-1">
-          <div className="text-[15px] font-semibold">MARGA · {t.title}</div>
+          <div className="text-[15px] font-semibold">MargDrishti · {t.title}</div>
           <div className="text-[10.5px] text-[#94A3B8]">{t.sample}</div>
         </div>
         <div className="flex rounded-full bg-white/10 p-0.5 text-[12px] font-semibold" role="radiogroup" aria-label="Language">

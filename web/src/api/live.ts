@@ -2,7 +2,7 @@ import {
   ApiError,
   type ApproveRequest,
   type ApproveResponse,
-  type MargaApi,
+  type MargDrishtiApi,
   type Health,
   type ReviewRequest,
   type ReviewResponse,
@@ -51,7 +51,7 @@ const isTimeline = (v: unknown): v is TimelineResponse => isObj(v) && Array.isAr
 const isCorridor = (v: unknown): v is CorridorResponse => isObj(v) && isObj(v.segments) && isObj(v.plan) && isObj(v.expanded_plan);
 const isHealth = (v: unknown): v is Health => isObj(v) && typeof v.ready === "boolean";
 
-export const liveApi: MargaApi = {
+export const liveApi: MargDrishtiApi = {
   mode: "live",
   health: (signal) => call("/health", { signal }, isHealth),
   review: (req: ReviewRequest, signal) =>

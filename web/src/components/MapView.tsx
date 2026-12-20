@@ -403,19 +403,19 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
 
     for (const s of Object.values(STOPS)) {
       const n = document.createElement("div");
-      n.className = "marga-stop";
+      n.className = "margdrishti-stop";
       n.dataset.stop = s.id;
       n.innerHTML = `<span class="dot"></span><span class="lbl">${s.name}<small>${s.id} · pickup</small></span>`;
       add(n, s.pos, "left");
     }
     const school = document.createElement("div");
-    school.className = "marga-school";
+    school.className = "margdrishti-school";
     school.innerHTML = `<span class="ic">▲</span><span class="lbl">${SCHOOL.name}<small>School · fictitious</small></span>`;
     add(school, SCHOOL.pos, "left");
 
     for (const c of CAMERAS) {
       const cam = document.createElement("button");
-      cam.className = "marga-cam";
+      cam.className = "margdrishti-cam";
       cam.dataset.cam = c.id;
       if (c.id !== CAMERA.id) cam.dataset.secondary = "1";
       cam.setAttribute("aria-label", `Camera ${c.id}, ${c.label}`);
@@ -436,19 +436,19 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
 
     for (const s of Object.values(SEGMENTS)) {
       const n = document.createElement("div");
-      n.className = "marga-seg";
+      n.className = "margdrishti-seg";
       n.dataset.seg = s.id;
       n.textContent = s.id;
       add(n, along(s.coords, s.id === "S1" ? 0.62 : 0.5).p);
     }
     const j = document.createElement("div");
-    j.className = "marga-junction";
+    j.className = "margdrishti-junction";
     j.title = JUNCTION.name;
     add(j, JUNCTION.pos);
 
     for (const b of BUSES) {
       const n = document.createElement("button");
-      n.className = "marga-bus";
+      n.className = "margdrishti-bus";
       n.dataset.bus = b.id;
       n.style.setProperty("--bus", b.color);
       n.setAttribute("aria-label", `Focus ${b.id}`);
@@ -507,18 +507,18 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
       focusBus ? 0.25 : 0.9,
     ]);
     map.setPaintProperty("cone", "fill-opacity", cameraSelected ? 0.16 : 0.07);
-    document.querySelectorAll<HTMLElement>(".marga-bus").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".margdrishti-bus").forEach((n) => {
       n.dataset.affected = affected.includes(n.dataset.bus!) ? (status === "RED" ? "red" : "amber") : "";
       n.dataset.dim = focusBus && focusBus !== n.dataset.bus ? "1" : "";
     });
-    document.querySelectorAll<HTMLElement>(".marga-seg").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".margdrishti-seg").forEach((n) => {
       n.dataset.state = n.dataset.seg === "S1" ? (unknown ? "unknown" : alert ? status.toLowerCase() : "") : "";
     });
     const exposedStops = new Set(BUSES.filter((b) => affected.includes(b.id)).flatMap((b) => b.stops));
-    document.querySelectorAll<HTMLElement>(".marga-stop").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".margdrishti-stop").forEach((n) => {
       n.dataset.exposed = exposedStops.has(n.dataset.stop!) ? "1" : "";
     });
-    document.querySelectorAll<HTMLElement>(".marga-cam").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".margdrishti-cam").forEach((n) => {
       const id = n.dataset.cam!;
       if (id === CAMERA.id) {
         n.dataset.status = status.toLowerCase();
@@ -549,7 +549,7 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
         },
       );
     });
-    document.querySelectorAll<HTMLElement>(".marga-seg").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".margdrishti-seg").forEach((n) => {
       const seg = corridor.segments[n.dataset.seg!];
       n.dataset.corridor = seg && seg.state !== "MONITOR" ? SEGMENT_STATE[seg.state].short : "";
       n.dataset.inspect = inspect.has(n.dataset.seg!) ? "1" : "";
@@ -588,7 +588,7 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
   );
   // exposed for demo controller
   useEffect(() => {
-    (window as unknown as { __margaMap?: typeof api }).__margaMap = api;
+    (window as unknown as { __margdrishtiMap?: typeof api }).__margdrishtiMap = api;
   }, [api]);
 
   if (!webgl) return <MapFallback review={review} reason="WebGL unavailable" />;

@@ -26,7 +26,7 @@ def build():
     text=text[:start]+"const calibration="+json.dumps(cfg,separators=(",",":"))+"\n"+code+"\n"+text[end:]
     text=text.replace("CAMERA LAB","ON-DEVICE INFERENCE")
     text=text.replace("Change visibility on segment S1.","Local model · Change visibility on S1.")
-    (ROOT/"MARGA.html").write_text(text,encoding="utf-8",newline="\n")
+    (ROOT/"MargDrishti.html").write_text(text,encoding="utf-8",newline="\n")
 
 if __name__=="__main__":
     build()

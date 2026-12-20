@@ -1,4 +1,4 @@
-# MARGA — final three-hour sprint
+# MargDrishti — final three-hour sprint
 
 **Goal:** Record a convincing, repeatable demo of spatial road intelligence, backed by honest evidence. Do not imply that synthetic accuracy is real-world performance, that a risk label is a driving clearance, or that a preview was delivered to a parent.
 

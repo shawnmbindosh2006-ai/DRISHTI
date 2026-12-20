@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "../state/store";
 
 type MapApi = { overview(): void; focusS1(): void };
-const map = () => (window as unknown as { __margaMap?: MapApi }).__margaMap;
+const map = () => (window as unknown as { __margdrishtiMap?: MapApi }).__margdrishtiMap;
 
 interface Step {
   title: string;
@@ -143,7 +143,7 @@ export const STEPS: Step[] = [
   },
   {
     title: "Camera blocked",
-    caption: "If the lens is covered, MARGA says it can't see. It keeps the earlier warning and never shows 'clear'.",
+    caption: "If the lens is covered, MargDrishti says it can't see. It keeps the earlier warning and never shows 'clear'.",
     ms: 7500,
     run: () => S().setScenario("blocked", 0, "blocked"),
   },

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Status } from "../api/types";
 import { STATUS_META } from "../lib/status";
 
-/** Offset sightlines converge at a shared vanishing point: the MARGA mark. */
+/** Offset sightlines converge at a shared vanishing point: the MargDrishti mark. */
 export function Logo({ size = 28, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" className={className} aria-hidden="true">

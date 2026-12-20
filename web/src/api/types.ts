@@ -155,7 +155,7 @@ export class ApiError extends Error {
   }
 }
 
-export interface MargaApi {
+export interface MargDrishtiApi {
   mode: DataMode;
   health(signal?: AbortSignal): Promise<Health>;
   review(req: ReviewRequest, signal?: AbortSignal): Promise<ReviewResponse & { sampleDensity?: number }>;

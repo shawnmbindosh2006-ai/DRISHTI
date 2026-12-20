@@ -87,7 +87,7 @@ test.describe("road view", () => {
   test("Why? explains the evidence", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: /Why\?/ }).click();
-    await expect(page.getByText("How MARGA knows")).toBeVisible();
+    await expect(page.getByText("How MargDrishti knows")).toBeVisible();
   });
 });
 

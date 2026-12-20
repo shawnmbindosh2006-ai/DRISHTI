@@ -1,4 +1,4 @@
-# MARGA — architecture and AWS services
+# MargDrishti — architecture and AWS services
 
 *Verified 20 Dec 2026. Every claim below was produced by a command in this
 repository; the exact command is named next to each one.*
@@ -20,7 +20,7 @@ AWS Lambda  "dispatch"  (python3.12, 1024 MB, 28 s, X-Ray active)
    │                     served only as a 120-second presigned URL
    ├── Amazon Polly      Hindi (hi-IN) delay preview, synthesised once per incident
    ├── Amazon Bedrock    optional Converse tool-use planner (MODEL_ID parameter)
-   └── Amazon CloudWatch Powertools JSON logs + embedded metrics (namespace "Marga")
+   └── Amazon CloudWatch Powertools JSON logs + embedded metrics (namespace "MargDrishti")
 
 AWS Amplify Hosting  serves web/dist  (monorepo root `web`, see web/amplify.yml)
 ```
@@ -48,7 +48,7 @@ AWS Amplify Hosting  serves web/dist  (monorepo root `web`, see web/amplify.yml)
 | Deployment package builds | `python package_lambda.py && sam build` | **Build Succeeded** |
 | Lambda path end to end | `python aws_check.py` (Moto-emulated DynamoDB + S3, Polly stubbed) | **PASS** — review, conditional approval, private audio object, retry caching, conflicting delay rejected, covered lens refused |
 | Backend logic | `python -m unittest` | **21 tests OK** |
-| Frontend build and UI | `npm run build`, `PW_CHANNEL=chrome npm run test:e2e` | build OK, **40 Playwright tests pass** at 1440/1280/768/375 px |
+| Frontend build and UI | `npm run build`, `PW_CHANNEL=chrome npm run test:e2e` | build OK, **56 Playwright tests reported passing** at 1440/1280/768/375 px |
 
 ### Emulated, not deployed
 
