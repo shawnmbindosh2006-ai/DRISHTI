@@ -1,0 +1,95 @@
+{
+  "endpoint": "POST /v1/review",
+  "request": {
+    "camera": "CAM-01",
+    "scenario": "fog",
+    "density": 0.85,
+    "age_seconds": 0,
+    "segment": "S1",
+    "routes": [
+      {
+        "id": "BUS-7",
+        "segments": [
+          "S1",
+          "S2"
+        ],
+        "stops": [
+          "Lake",
+          "Market"
+        ]
+      },
+      {
+        "id": "BUS-9",
+        "segments": [
+          "S1",
+          "S3"
+        ],
+        "stops": [
+          "Grove"
+        ]
+      },
+      {
+        "id": "BUS-2",
+        "segments": [
+          "S4"
+        ],
+        "stops": [
+          "Hill"
+        ]
+      }
+    ]
+  },
+  "response": {
+    "incident": "demo-id",
+    "status": "RED",
+    "retention": [
+      0.62,
+      0.23,
+      0.08
+    ],
+    "affected": [
+      "BUS-7",
+      "BUS-9"
+    ],
+    "action": "REQUEST_REVIEW",
+    "trace": [
+      {
+        "tool": "check_camera",
+        "result": "usable"
+      }
+    ],
+    "source": "synthetic"
+  },
+  "scenarios": [
+    "fog",
+    "blocked",
+    "clear",
+    "stale",
+    "blur"
+  ],
+  "statuses": [
+    "GREEN",
+    "AMBER",
+    "RED",
+    "UNKNOWN"
+  ],
+  "actions": [
+    "MONITOR",
+    "VERIFY_CAMERA",
+    "REQUEST_REVIEW"
+  ],
+  "approval": {
+    "endpoint": "POST /v1/approve",
+    "request": {
+      "incident": "demo-id",
+      "delay_minutes": 15
+    },
+    "response": {
+      "message": "Pickup delayed by 15 minutes.",
+      "affected": [
+        "BUS-7",
+        "BUS-9"
+      ]
+    }
+  }
+}
