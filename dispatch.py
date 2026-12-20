@@ -68,10 +68,14 @@ def compare_hypotheses(ref,depth,values):
     evidence=Evidence(ref,depth)
     x=np.asarray(values)
     flat=float(np.linalg.norm(x-x.mean()))
-    residual,density=min((float(np.linalg.norm(x-evidence.measure(fog(ref,depth,b))[0])),float(b))
-                         for b in np.linspace(0,1,11))
+    scores=[]
+    for b in np.linspace(0,1,11):
+        template,_=evidence.measure(fog(ref,depth,b))
+        if template is not None:
+            scores.append((float(np.linalg.norm(x-template)),float(b)))
+    residual,density=min(scores,default=(10.,0.))
     return {"best_simulated_density":round(density,2),"depth_error":round(residual,3),
-            "uniform_error":round(flat,3),"favours_depth":residual+.04<flat}
+            "uniform_error":round(flat,3),"favours_depth":residual+.04<flat and residual<.22}
 
 
 def bedrock_probe(client,model,invoke):
@@ -107,7 +111,11 @@ def review(data,client=None,model=None):
     ref,depth=calibrated_fixture()
     frame=simulate(ref,depth,r["scenario"],r["density"])
     age=120 if r["scenario"]=="stale" else r["age_seconds"]
-    status,values,reason=assess(ref,depth,frame,age,ROOT/"camera_model.json")
+    return investigate(r,ref,depth,frame,age,ROOT/"camera_model.json","synthetic",client,model)
+
+
+def investigate(r,ref,depth,frame,age,head,source,client=None,model=None):
+    status,values,reason=assess(ref,depth,frame,age,head)
     trace=[]
     cache={}
     def invoke(name):
@@ -124,7 +132,7 @@ def review(data,client=None,model=None):
             result={"buses":[b["id"] for b in matches],"stop_visits":sum(len(b["stops"]) for b in matches)}
         elif name=="check_alternative":
             b=invoke("test_haze")["best_simulated_density"]/2
-            alt=assess(ref,depth,fog(ref,depth,b),model=ROOT/"camera_model.json")[0]
+            alt=assess(ref,depth,fog(ref,depth,b),model=head)[0]
             result={"simulated_density":b,"simulated_status":alt,"forecast":False}
         else:
             raise ValueError("Unknown tool")
@@ -156,7 +164,7 @@ def review(data,client=None,model=None):
     if status=="UNKNOWN":
         action="VERIFY_CAMERA"
     return {"incident":uuid.uuid4().hex,"camera":r["camera"],"status":status,"reason":reason,
-            "action":action,"affected":affected,"retention":values,"source":"synthetic",
+            "action":action,"affected":affected,"retention":values,"source":source,
             "planner":planner,"selected_tools":selected,"trace":trace,"image":png(frame),
             "depth":png(Image.fromarray(np.uint8(depth*255))),"reference":png(ref),"expires":int(time.time())+300}
 

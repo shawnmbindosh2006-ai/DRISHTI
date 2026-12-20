@@ -26,3 +26,19 @@ The committed da3.png came from the depth job of GitHub Actions run 50585476285.
 
 Run `python edge_depth.py --fixture` to reproduce runs/depth.png. To train on the committed depth map, run `python train.py --demo` followed by `python export_live.py`. The camera-specific model is camera_model.json. The baseline remains model.json.
 
+
+## Stress test · camera failure versus fog
+Run `python stress.py`. The [baseline](baseline_stress.json) and [updated report](stress_results.json) both use the same DA3-derived reference and 21 simulated densities, with no model retraining.
+
+| Perturbation | Earlier UNKNOWN | Revised UNKNOWN | Remaining incorrect labels |
+| --- | ---: | ---: | ---: |
+| Partial black cover, three placements | 21/63 | 63/63 | 0 |
+| One-pixel shift | 21/21 | 21/21 | 0 |
+| Gaussian blur | 21/21 | 21/21 | 0 |
+| Brightness ×1.30 | 0/21 | 17/21 | 1 |
+| Brightness ×0.65 | 2/21 | 2/21 | 2 |
+| Nominal | 0/21 | 0/21 | 0 |
+
+An UNKNOWN is the target for shifted, obscured and blurred frames. For exposure changes it is lost coverage. The 8 by 6 grid compares new clipping against the clear scene. Python also checks localized texture loss. The browser implements the clipping check on the demo scene. These are development stress cases used to tune thresholds, not independent field validation.
+
+POST /v1/review accepts partial and glare scenarios. For real aligned pairs, inspect_camera.py now runs the full local investigation with simulated routes. Its JSON omits image bytes and executable incident IDs. A successful fit only supports a hypothesis of depth-dependent attenuation.

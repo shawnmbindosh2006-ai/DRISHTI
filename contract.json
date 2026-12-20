@@ -105,7 +105,9 @@
     "blocked",
     "clear",
     "stale",
-    "blur"
+    "blur",
+    "partial",
+    "glare"
   ],
   "statuses": [
     "GREEN",

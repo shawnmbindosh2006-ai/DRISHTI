@@ -48,7 +48,7 @@ footer{line-height:1.5;font-size:14px} @media(max-width:780px){.grid{grid-templa
 const el=id=>document.getElementById(id)
 let depthView=false
 let mode='fog', current, n=0, compare=false, timer
-const modes={clear:'Clear',fog:'Fog',blocked:'Lens covered',blur:'Blur',stale:'Stale'}
+const modes={clear:'Clear',fog:'Fog',partial:'Partial cover',glare:'Glare',blocked:'Lens covered',blur:'Blur',stale:'Stale'}
 for(const [m,label] of Object.entries(modes)){
  const b=document.createElement('button')
  b.textContent=label;b.onclick=()=>{mode=m;refresh()};b.dataset.mode=m;el('choices').append(b)

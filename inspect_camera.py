@@ -2,7 +2,8 @@
 import argparse
 import json
 from PIL import Image, ImageOps
-from vision import ROOT, SIZE, reference, assess, fog
+from vision import ROOT, SIZE, reference, fog
+from dispatch import normalize, investigate
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
@@ -22,6 +23,10 @@ if __name__=="__main__":
             p.error("density must be in [0,1]")
         im=fog(ref,d,args.density)
     model=ROOT/("runs/model.json" if args.camera_model else "model.json")
-    status,retention,reason=assess(ref,d,im,args.age,model)
-    print(json.dumps(dict(status=status,retention=retention,reason=reason,
-                          source="camera" if args.frame else "synthetic")))
+    data=normalize({"age_seconds":args.age})
+    result=investigate(data,ref,d,im,args.age,model,"camera" if args.frame else "synthetic")
+    result["routes_source"]="simulation"
+    result["diagnostic_only"]=True
+    for key in ["incident","expires","image","reference","depth"]:
+        result.pop(key)
+    print(json.dumps(result,indent=2))

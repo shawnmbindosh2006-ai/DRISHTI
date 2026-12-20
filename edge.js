@@ -31,6 +31,20 @@ const median=arr=>{
 }
 const round=x=>Math.round(x*1000)/1000
 const dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))
+function clippedRegion(original,frame){
+ const a=luma(original),b=luma(frame)
+ let severe=0, total=0
+ for(let y=0;y<height;y+=30)for(let x=0;x<width;x+=40){
+  let change=0
+  for(let j=y;j<y+30;j++)for(let k=x;k<x+40;k++){
+   const i=j*width+k
+   change+=Number(b[i]<5||b[i]>250)-Number(a[i]<5||a[i]>250)
+  }
+  if(change>.88*1200)severe++
+  total+=Math.max(0,change)
+ }
+ return severe>=3||total>.14*pixels
+}
 function measure(frame){
  const y=luma(frame)
  let sum=0,sum2=0
@@ -78,10 +92,16 @@ async function post(path,data){
  }
  const {original,z,blur,blocked}=await setup
  const frame=data.scenario==='blocked'?blocked:data.scenario==='blur'?blur:
-      synthesize(original,z,data.scenario==='fog'?data.density:0)
+      synthesize(original,z,['fog','partial','glare'].includes(data.scenario)?data.density:0)
+ if(data.scenario==='partial'||data.scenario==='glare'){
+  for(let i=0;i<pixels;i++){
+   const factor=data.scenario==='glare'?1.3:(i%width<=106?0:1)
+   for(let c=i*4;c<i*4+3;c++)frame.data[c]=Math.floor(frame.data[c]*factor)
+  }
+ }
  ctx.putImageData(frame,0,0)
  const age=data.scenario==='stale'?120:0
- const evidence=age>90?{reason:'stale frame'}:measure(frame)
+ const evidence=age>90?{reason:'stale frame'}:clippedRegion(original,frame)?{reason:'new black or saturated regions'}:measure(frame)
  const retention=(evidence.ratios||[]).map(round)
  let status=evidence.ratios?predict(evidence.ratios):'UNKNOWN', reason=evidence.reason
  const trace=[{tool:'check_camera',result:{reason,age_seconds:age}}]
@@ -92,7 +112,7 @@ async function post(path,data){
   const residuals=calibration.templates.map(t=>dist(retention,t))
   const error=Math.min(...residuals), fit=residuals.indexOf(error)/10
   trace.push({tool:'test_haze',result:{depth_error:round(error),uniform_error:round(uniform)}})
-  if(error+.04>=uniform){status='UNKNOWN';reason='Ambiguous depth pattern'}
+  if(error+.04>=uniform||error>=.22){status='UNKNOWN';reason='Ambiguous depth pattern'}
   else{
    const rows=calibration.routes.filter(row=>row.segments.includes('S1'))
    affected=rows.map(r=>r.id)

@@ -104,10 +104,16 @@ def classify(values,model):
 
 
 def assess(ref,depth,frame,age=0,model=ROOT/"model.json"):
+    if not np.isfinite(age) or age<0:
+        return "UNKNOWN", [], "invalid frame age"
     if age>90:
         return "UNKNOWN", [], "stale frame"
     try:
-        values, reason = Evidence(ref,depth).measure(frame)
+        evidence=Evidence(ref,depth)
+        fault=regional_fault(ref,frame)
+        if fault:
+            return "UNKNOWN", [], fault
+        values, reason = evidence.measure(frame)
     except ValueError as e:
         return "UNKNOWN", [], str(e)
     if values is None:
@@ -116,6 +122,13 @@ def assess(ref,depth,frame,age=0,model=ROOT/"model.json"):
 
 
 def simulate(ref,depth,scenario,density):
+    if scenario=="partial":
+        frame=fog(ref,depth,density)
+        ImageDraw.Draw(frame).rectangle((0,0,SIZE[0]//3,SIZE[1]),fill="black")
+        return frame
+    if scenario=="glare":
+        from PIL import ImageEnhance
+        return ImageEnhance.Brightness(fog(ref,depth,density)).enhance(1.3)
     if scenario=="blocked":
         return Image.new("RGB",SIZE,"black")
     if scenario=="blur":
@@ -132,3 +145,27 @@ def calibrated_fixture():
     with Image.open(ROOT/"da3.png") as depth:
         z=np.asarray(depth.resize(SIZE),dtype=float)/255
     return ref,z
+
+
+def regional_fault(ref,frame):
+    # Compare corresponding tiles so a naturally dark region is not itself a fault.
+    if ref.size!=frame.size:
+        return "unregistered image size"
+    base=np.asarray(ref.convert("L"),dtype=float)
+    obs=np.asarray(frame.convert("L"),dtype=float)
+    h,w=base.shape
+    if h<6 or w<8:
+        return "insufficient resolution"
+    def tiles(a):
+        return a[:h//6*6,:w//8*8].reshape(6,h//6,8,w//8).transpose(0,2,1,3)
+    a,b=tiles(base),tiles(obs)
+    axes=(2,3)
+    clipped=((b<5)|(b>250)).mean(axis=axes)
+    prior=((a<5)|(a>250)).mean(axis=axes)
+    new=np.maximum(0,clipped-prior)
+    if (new>.88).sum()>=3 or new.mean()>.14:
+        return "new black or saturated regions"
+    lost=(a.std(axis=axes)>12)&(b.std(axis=axes)<.55)
+    if lost.sum()>=4:
+        return "regional texture loss"
+    return None

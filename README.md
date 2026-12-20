@@ -12,7 +12,7 @@ Download **DRISHTI.html** using GitHub's Download raw file button and open it in
 2. Open **DA3 depth map** to see the precomputed relative depth that drives the simulation.
 3. Inspect the tool trace. The system compares depth-dependent attenuation with uniform contrast loss. BUS-7 and BUS-9 use S1. BUS-2 avoids it.
 4. Approve a 15-minute preview. No external messages are sent.
-5. Select **Lens covered** or **Stale**. The review stops at UNKNOWN and the approval control is disabled.
+5. Select **Partial cover**, **Lens covered** or **Stale**. The review stops at UNKNOWN and the approval control is disabled.
 
 ## Run fresh inference
 Python 3.12 is recommended. The committed NumPy classifier needs no GPU or model downloads.
@@ -22,7 +22,7 @@ python -m pip install -r requirements.txt
 python server.py
 ```
 
-Open http://127.0.0.1:8765. The server computes the features and classification on every request. The HTTP lab uses synthetic images and an in-memory incident store. The [contract](contract.json) includes an example request, tool trace and response. To run checks use `python -m unittest -v`. Rebuild the on-device lab with `python export_live.py`. For a separate 25-scenario replay, run `python export_demo.py` and open runs/replay.html.
+Open http://127.0.0.1:8765. The server computes the features and classification on every request. The HTTP lab uses synthetic images and an in-memory incident store. The [contract](contract.json) includes an example request, tool trace and response. To run checks use `python -m unittest -v`. Rebuild the on-device lab with `python export_live.py`. For a separate 27-scenario replay, run `python export_demo.py` and open runs/replay.html.
 
 ## Does the signal persist?
 POST /v1/timeline with {"frames":[0.1,0.65,0.85,"blocked",0.1,0.1,0.1]}. The first warning appears immediately. Two successive elevated samples mark sustained degradation. Missing evidence interrupts the streak but cannot erase a latched warning. Three consecutive low-attenuation frames reset the diagnostic marker. These are unvalidated demo settings. The timeline never authorizes dispatch.
@@ -50,5 +50,6 @@ The working demonstration uses simulated routes, gradient bands rather than iden
 - Research inspiration — [Clear2Fog](https://arxiv.org/abs/2605.12608) and [Hybrid Contrast-Aware Fog Detection](https://diglib.eg.org/items/ed91e29c-e637-4311-8f65-3b7ea278f6cb). Our implementation uses gradient projection and a small MLP. We did not reproduce either full research system.
 - Libraries and tools — NumPy, Pillow, PyTorch, ONNX Runtime, AWS SAM, Boto3, AWS Lambda Powertools, Moto and Playwright. See [attribution](CREDITS.md).
 - AI coding and research assistance to date — OpenAI Codex and ChatGPT. Add other assistants actually used by collaborators before submitting.
+
 
 

@@ -5,7 +5,7 @@ import json
 
 def build():
     records={}
-    for mode in ["clear","blocked","blur","stale","fog"]:
+    for mode in ["partial","glare","clear","blocked","blur","stale","fog"]:
         for value in (range(0,101,5) if mode=="fog" else [0]):
             r=review({"scenario":mode,"density":value/100})
             r["incident"]=mode+str(value)

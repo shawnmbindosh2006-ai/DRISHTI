@@ -30,6 +30,9 @@ with sync_playwright() as p:
     expect(page.locator("#status")).to_have_text("UNKNOWN")
     page.get_by_role("button",name="Stale",exact=True).click()
     expect(page.locator("#status")).to_have_text("UNKNOWN")
+    page.get_by_role("button",name="Partial cover").click()
+    expect(page.locator("#impact")).to_contain_text("saturated")
+    expect(page.locator("#review")).to_be_disabled()
     browser.close()
 
 
