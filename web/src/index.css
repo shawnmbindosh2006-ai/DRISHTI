@@ -222,3 +222,13 @@ input[type="range"].range::-moz-range-thumb {
 .marga-bus[data-affected="amber"] .arrow { box-shadow:0 0 0 3px rgba(255,184,77,.35); }
 .marga-bus[data-dim="1"] { opacity:.35; }
 .marga-bus[data-phase="waiting"] .arrow { border-style:dashed; }
+
+/* ---------- Corridor map states ---------- */
+.marga-cam[data-secondary="1"] .core { width:22px; height:22px; border-width:1.5px; }
+.marga-cam[data-secondary="1"] .tag { font-size:9px; top:-17px; }
+.marga-cam[data-secondary="1"] .ring { display:none; }
+.marga-seg[data-corridor="CONFLICT"], .marga-seg[data-corridor="MULTIPLE"] { color:#FF5768; border-color:#FF5768; }
+.marga-seg[data-corridor="SINGLE"], .marga-seg[data-corridor="UNRESOLVED"] { color:#FFB84D; border-color:#FFB84D; }
+.marga-seg[data-corridor="GAP"] { color:#A7B4C6; border-color:#A7B4C6; border-style:dashed; }
+.marga-seg[data-inspect="1"]::after { content:"INSPECT"; position:absolute; left:50%; top:-14px; transform:translateX(-50%); font:700 8px var(--font-mono); color:#56D9F5; background:#0A121E; border:1px solid #56D9F5; border-radius:2px; padding:0 3px; letter-spacing:.06em; }
+.marga-seg[data-focus="1"] { box-shadow:0 0 0 2px rgba(86,217,245,.5); }

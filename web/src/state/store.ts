@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { ApproveResponse, DataMode, ReviewResponse, Scenario, Status } from "../api/types";
 
-export type InspectorTab = "camera" | "investigation" | "timeline";
+export type InspectorTab = "camera" | "corridor" | "investigation" | "timeline";
 
 export interface LogEvent {
   id: number;
@@ -64,6 +64,12 @@ interface State {
   cameraView: "compare" | "current" | "depth";
   travelMode: "bus" | "car" | "cycle" | "walk";
   whyOpen: boolean;
+  budget: number;
+  corridorAgree: boolean;
+  focusSegment: string | null;
+  setBudget(b: number): void;
+  setCorridorAgree(v: boolean): void;
+  setFocusSegment(s: string | null): void;
   demoActive: boolean;
   setTravelMode(m: "bus" | "car" | "cycle" | "walk"): void;
   setWhyOpen(o: boolean): void;
@@ -111,6 +117,12 @@ export const useStore = create<State>((set, get) => ({
   cameraView: "compare",
   travelMode: "car",
   whyOpen: false,
+  budget: 1,
+  corridorAgree: false,
+  focusSegment: null,
+  setBudget: (budget) => set({ budget }),
+  setCorridorAgree: (corridorAgree) => set({ corridorAgree }),
+  setFocusSegment: (focusSegment) => set({ focusSegment }),
   demoActive: false,
   setTravelMode: (travelMode) => set({ travelMode }),
   setWhyOpen: (whyOpen) => set({ whyOpen }),
@@ -167,6 +179,9 @@ export const useStore = create<State>((set, get) => ({
       focusBus: null,
       cameraSelected: true,
       whyOpen: false,
+      budget: 1,
+      corridorAgree: false,
+      focusSegment: null,
     }),
 }));
 

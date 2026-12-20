@@ -6,6 +6,8 @@ import {
   type Health,
   type ReviewRequest,
   type ReviewResponse,
+  type CorridorRequest,
+  type CorridorResponse,
   type TimelineFrame,
   type TimelineResponse,
 } from "./types";
@@ -46,6 +48,7 @@ const isReview = (v: unknown): v is ReviewResponse =>
 const isApprove = (v: unknown): v is ApproveResponse =>
   isObj(v) && typeof v.message === "string" && typeof v.hindi === "string" && Array.isArray(v.affected);
 const isTimeline = (v: unknown): v is TimelineResponse => isObj(v) && Array.isArray(v.points);
+const isCorridor = (v: unknown): v is CorridorResponse => isObj(v) && isObj(v.segments) && isObj(v.plan) && isObj(v.expanded_plan);
 const isHealth = (v: unknown): v is Health => isObj(v) && typeof v.ready === "boolean";
 
 export const liveApi: MargaApi = {
@@ -57,4 +60,6 @@ export const liveApi: MargaApi = {
     call("/v1/approve", { method: "POST", body: JSON.stringify(req), signal }, isApprove),
   timeline: (frames: TimelineFrame[], signal) =>
     call("/v1/timeline", { method: "POST", body: JSON.stringify({ frames }), signal }, isTimeline),
+  corridor: (req: CorridorRequest, signal) =>
+    call("/v1/corridor", { method: "POST", body: JSON.stringify(req), signal }, isCorridor),
 };

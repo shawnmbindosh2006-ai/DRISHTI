@@ -84,13 +84,33 @@ export const SEGMENTS: Record<string, Segment> = {
 export const SCHOOL = { name: "Himkund Public School", note: "fictitious", pos: SEGMENTS.S1.coords.at(-1)! };
 export const JUNCTION = { name: "Canal junction", pos: SEGMENTS.S1.coords[0] };
 
-export const CAMERA = {
-  id: "CAM-01",
-  segment: "S1",
-  label: "Canal approach, eastbound",
-  pos: along(SEGMENTS.S1.coords, 0.32).p,
-  bearing: along(SEGMENTS.S1.coords, 0.32).bearing,
+/**
+ * The watched corridor: five simulated roadside cameras over the four segments.
+ * Camera ids and segment mapping match corridor.json exactly. S1 carries two
+ * cameras, which is what lets the backend report CONFLICT when they disagree.
+ */
+export interface CameraSpec {
+  id: string;
+  segment: string;
+  label: string;
+  at: number; // fraction along the segment
+  pos: LngLat;
+  bearing: number;
+}
+const cam = (id: string, segment: string, label: string, at: number): CameraSpec => {
+  const a = along(SEGMENTS[segment].coords, at);
+  return { id, segment, label, at, pos: a.p, bearing: a.bearing };
 };
+export const CAMERAS: CameraSpec[] = [
+  cam("CAM-01", "S1", "Canal approach, eastbound", 0.32),
+  cam("CAM-02", "S1", "Canal approach, school end", 0.78),
+  cam("CAM-03", "S2", "Lake–Market collector", 0.55),
+  cam("CAM-04", "S3", "Grove link road", 0.18),
+  cam("CAM-05", "S4", "Hill bypass", 0.45),
+];
+export const cameraById = (id: string) => CAMERAS.find((c) => c.id === id);
+/** The camera the single-camera review screens use. */
+export const CAMERA = CAMERAS[0];
 
 export interface Stop {
   id: string; // must match contract stop names
