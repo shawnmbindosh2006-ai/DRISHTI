@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, Camera, Clapperboard, ExternalLink, History, X } from "lucide-react";
+import { Activity, Camera, Clapperboard, ExternalLink, FlaskConical, History, Network, X } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useReview, useReviewLog } from "./api/hooks";
 import { CameraPanel } from "./components/CameraPanel";
@@ -18,6 +18,9 @@ import { RoadView } from "./road/RoadView";
 import { useStore, type InspectorTab } from "./state/store";
 
 const MapView = lazy(() => import("./components/MapView").then((m) => ({ default: m.MapView })));
+const CorridorPanel = lazy(() => import("./components/CorridorPanel").then((m) => ({ default: m.CorridorPanel })));
+const CorridorLegend = lazy(() => import("./components/CorridorPanel").then((m) => ({ default: m.CorridorLegend })));
+const ResearchPanel = lazy(() => import("./components/ResearchPanel").then((m) => ({ default: m.ResearchPanel })));
 const TimelinePanel = lazy(() => import("./components/TimelinePanel").then((m) => ({ default: m.TimelinePanel })));
 
 class Boundary extends Component<{ children: ReactNode; label: string }, { err: Error | null }> {
@@ -71,8 +74,10 @@ function useSimClock() {
 
 const TABS: { id: InspectorTab; label: string; icon: typeof Camera }[] = [
   { id: "camera", label: "Camera", icon: Camera },
+  { id: "corridor", label: "Corridor", icon: Network },
   { id: "investigation", label: "Investigation", icon: Activity },
   { id: "timeline", label: "Timeline", icon: History },
+  { id: "research", label: "Evidence", icon: FlaskConical },
 ];
 
 function Inspector() {
@@ -96,11 +101,11 @@ function Inspector() {
               if (e.key === "ArrowLeft") setTab(TABS[(i + TABS.length - 1) % TABS.length].id);
             }}
             className={clsx(
-              "flex flex-1 items-center justify-center gap-1.5 border-b-2 py-2.5 text-[12.5px] font-medium",
+              "flex flex-1 items-center justify-center gap-1 border-b-2 py-2.5 text-[11px] font-medium",
               tab === t.id ? "border-ice text-fg" : "border-transparent text-fg-3 hover:text-fg-2",
             )}
           >
-            <t.icon size={13} /> {t.label}
+            <t.icon size={12} /> {t.label}
           </button>
         ))}
       </div>
@@ -117,11 +122,19 @@ function Inspector() {
             </div>
           ) : tab === "camera" ? (
             <CameraPanel review={q.data} loading={q.isFetching} at={q.dataUpdatedAt} />
+          ) : tab === "corridor" ? (
+            <Suspense fallback={<div className="p-4 text-fg-3">Loading corridor…</div>}>
+              <CorridorPanel />
+            </Suspense>
           ) : tab === "investigation" ? (
             <InvestigationPanel review={q.data} />
-          ) : (
+          ) : tab === "timeline" ? (
             <Suspense fallback={<div className="p-4 text-fg-3">Loading timeline…</div>}>
               <TimelinePanel />
+            </Suspense>
+          ) : (
+            <Suspense fallback={<div className="p-4 text-fg-3">Loading evidence…</div>}>
+              <ResearchPanel />
             </Suspense>
           )}
         </Boundary>
@@ -178,8 +191,13 @@ function CommandCentre() {
           <div className="pointer-events-none absolute inset-x-2 bottom-2 z-20 sm:inset-x-3 sm:bottom-3 xl:right-auto xl:left-3 xl:w-[min(760px,calc(100%-24px))]">
             <TwinDock review={review} loading={q.isFetching} />
           </div>
-          <div className="pointer-events-none absolute top-3 left-3 z-10 hidden rounded-md border border-line bg-ink-900/90 px-2.5 py-1.5 sm:block">
-            <div className="font-mono text-[10px] text-fg-3">ROADS © OPENSTREETMAP · ROUTES, STOPS, SCHOOL FICTITIOUS</div>
+          <div className="pointer-events-none absolute top-3 left-3 z-10 hidden space-y-2 sm:block">
+            <div className="rounded-md border border-line bg-ink-900/90 px-2.5 py-1.5">
+              <div className="font-mono text-[10px] text-fg-3">ROADS © OPENSTREETMAP · ROUTES, STOPS, SCHOOL FICTITIOUS</div>
+            </div>
+            <Suspense fallback={null}>
+              <CorridorLegend />
+            </Suspense>
           </div>
         </main>
 
@@ -266,8 +284,8 @@ function RoadRoute() {
       <header className="relative z-20 flex h-12 shrink-0 items-center gap-2.5 border-b border-line bg-ink-900 px-3">
         <Logo size={24} />
         <div className="hidden leading-none min-[420px]:block">
-          <div className="text-[13.5px] font-bold tracking-[0.16em]">DRISHTI</div>
-          <div className="mt-0.5 hidden text-[10px] text-fg-3 md:block">Fog alerts from roadside cameras</div>
+          <div className="text-[13.5px] font-bold tracking-[0.16em]">MargDrishti</div>
+          <div className="mt-0.5 hidden text-[10px] text-fg-3 md:block">Intelligence for the road ahead</div>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <NavTabs route="road" />

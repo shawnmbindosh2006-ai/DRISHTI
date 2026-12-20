@@ -7,6 +7,7 @@ import {
   BOUNDS,
   BUSES,
   CAMERA,
+  CAMERAS,
   JUNCTION,
   SCHOOL,
   SEGMENTS,
@@ -17,6 +18,10 @@ import {
   type LngLat,
 } from "../data/network";
 import { approvedDelay, useStore } from "../state/store";
+import { useCorridor } from "../api/hooks";
+import { CORRIDOR_AGREE, CORRIDOR_CAMERAS } from "./CorridorPanel";
+import { SEGMENT_STATE } from "../lib/corridor";
+import { CONTRACT_ROUTES } from "../data/network";
 import { MapFallback } from "./MapFallback";
 import { Crosshair, Layers, Maximize2 } from "lucide-react";
 
@@ -173,6 +178,10 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
   const focusBus = useStore((s) => s.focusBus);
   const cameraSelected = useStore((s) => s.cameraSelected);
   const latched = useStore((s) => s.latched);
+  const budget = useStore((s) => s.budget);
+  const agree = useStore((s) => s.corridorAgree);
+  const focusSegment = useStore((s) => s.focusSegment);
+  const corridor = useCorridor({ budget, routes: CONTRACT_ROUTES, cameras: agree ? CORRIDOR_AGREE : CORRIDOR_CAMERAS }).data;
 
   const status: Status = review?.status ?? "GREEN";
   const affected = review?.affected ?? [];
@@ -235,6 +244,7 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
         type: "FeatureCollection",
         features: Object.values(SEGMENTS).map((s) => ({
           type: "Feature",
+          id: ["S1", "S2", "S3", "S4"].indexOf(s.id),
           properties: { id: s.id },
           geometry: { type: "LineString", coordinates: s.coords },
         })),
@@ -254,7 +264,14 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
       map.addSource("fog", { type: "geojson", data: fogPoints(0) });
       map.addSource("cone", {
         type: "geojson",
-        data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [cone(CAMERA.pos, CAMERA.bearing)] } },
+        data: {
+          type: "FeatureCollection",
+          features: CAMERAS.map((c) => ({
+            type: "Feature",
+            properties: { id: c.id, primary: c.id === CAMERA.id },
+            geometry: { type: "Polygon", coordinates: [cone(c.pos, c.bearing)] },
+          })),
+        },
       });
       map.addSource("school", {
         type: "geojson",
@@ -276,6 +293,30 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
         source: "segments",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": "#2A405A", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 4, 16, 12] },
+      });
+      map.addLayer({
+        id: "seg-corridor",
+        type: "line",
+        source: "segments",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["coalesce", ["feature-state", "color"], "#2A405A"],
+          "line-opacity": ["coalesce", ["feature-state", "opacity"], 0],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 11, 8, 16, 22],
+          "line-blur": 0.4,
+        },
+      });
+      map.addLayer({
+        id: "seg-corridor-dash",
+        type: "line",
+        source: "segments",
+        layout: { "line-cap": "butt", "line-join": "round" },
+        paint: {
+          "line-color": "#070D16",
+          "line-opacity": ["coalesce", ["feature-state", "dash"], 0],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 11, 8, 16, 22],
+          "line-dasharray": [1.1, 1.1],
+        },
       });
       map.addLayer({
         id: "seg-alert-glow",
@@ -362,43 +403,52 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
 
     for (const s of Object.values(STOPS)) {
       const n = document.createElement("div");
-      n.className = "drishti-stop";
+      n.className = "margdrishti-stop";
       n.dataset.stop = s.id;
       n.innerHTML = `<span class="dot"></span><span class="lbl">${s.name}<small>${s.id} · pickup</small></span>`;
       add(n, s.pos, "left");
     }
     const school = document.createElement("div");
-    school.className = "drishti-school";
+    school.className = "margdrishti-school";
     school.innerHTML = `<span class="ic">▲</span><span class="lbl">${SCHOOL.name}<small>School · fictitious</small></span>`;
     add(school, SCHOOL.pos, "left");
 
-    const cam = document.createElement("button");
-    cam.className = "drishti-cam";
-    cam.setAttribute("aria-label", `Select camera ${CAMERA.id}`);
-    cam.innerHTML = `<span class="ring pulse-ring"></span><span class="core"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="tag">${CAMERA.id}</span>`;
-    cam.onclick = () => {
-      const s = useStore.getState();
-      s.selectCamera(true);
-      s.setTab("camera");
-      map.easeTo({ center: CAMERA.pos, zoom: 15.4, pitch: 52, bearing: CAMERA.bearing - 90, duration: 1400 });
-    };
-    add(cam, CAMERA.pos);
+    for (const c of CAMERAS) {
+      const cam = document.createElement("button");
+      cam.className = "margdrishti-cam";
+      cam.dataset.cam = c.id;
+      if (c.id !== CAMERA.id) cam.dataset.secondary = "1";
+      cam.setAttribute("aria-label", `Camera ${c.id}, ${c.label}`);
+      cam.innerHTML = `<span class="ring pulse-ring"></span><span class="core"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="tag">${c.id}</span>`;
+      cam.onclick = () => {
+        const s = useStore.getState();
+        if (c.id === CAMERA.id) {
+          s.selectCamera(true);
+          s.setTab("camera");
+        } else {
+          s.setTab("corridor");
+          s.setFocusSegment(c.segment);
+        }
+        map.easeTo({ center: c.pos, zoom: 15.2, pitch: 52, bearing: c.bearing - 90, duration: 1400 });
+      };
+      add(cam, c.pos);
+    }
 
     for (const s of Object.values(SEGMENTS)) {
       const n = document.createElement("div");
-      n.className = "drishti-seg";
+      n.className = "margdrishti-seg";
       n.dataset.seg = s.id;
       n.textContent = s.id;
       add(n, along(s.coords, s.id === "S1" ? 0.62 : 0.5).p);
     }
     const j = document.createElement("div");
-    j.className = "drishti-junction";
+    j.className = "margdrishti-junction";
     j.title = JUNCTION.name;
     add(j, JUNCTION.pos);
 
     for (const b of BUSES) {
       const n = document.createElement("button");
-      n.className = "drishti-bus";
+      n.className = "margdrishti-bus";
       n.dataset.bus = b.id;
       n.style.setProperty("--bus", b.color);
       n.setAttribute("aria-label", `Focus ${b.id}`);
@@ -457,20 +507,55 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
       focusBus ? 0.25 : 0.9,
     ]);
     map.setPaintProperty("cone", "fill-opacity", cameraSelected ? 0.16 : 0.07);
-    document.querySelectorAll<HTMLElement>(".drishti-bus").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".margdrishti-bus").forEach((n) => {
       n.dataset.affected = affected.includes(n.dataset.bus!) ? (status === "RED" ? "red" : "amber") : "";
       n.dataset.dim = focusBus && focusBus !== n.dataset.bus ? "1" : "";
     });
-    document.querySelectorAll<HTMLElement>(".drishti-seg").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".margdrishti-seg").forEach((n) => {
       n.dataset.state = n.dataset.seg === "S1" ? (unknown ? "unknown" : alert ? status.toLowerCase() : "") : "";
     });
     const exposedStops = new Set(BUSES.filter((b) => affected.includes(b.id)).flatMap((b) => b.stops));
-    document.querySelectorAll<HTMLElement>(".drishti-stop").forEach((n) => {
+    document.querySelectorAll<HTMLElement>(".margdrishti-stop").forEach((n) => {
       n.dataset.exposed = exposedStops.has(n.dataset.stop!) ? "1" : "";
     });
-    const cam = document.querySelector<HTMLElement>(".drishti-cam");
-    if (cam) cam.dataset.status = status.toLowerCase();
+    document.querySelectorAll<HTMLElement>(".margdrishti-cam").forEach((n) => {
+      const id = n.dataset.cam!;
+      if (id === CAMERA.id) {
+        n.dataset.status = status.toLowerCase();
+        return;
+      }
+      const seg = CAMERAS.find((c) => c.id === id)?.segment;
+      const rep = seg ? corridor?.segments[seg]?.reports.find((r) => r.camera === id) : undefined;
+      n.dataset.status = (rep?.status ?? "green").toLowerCase();
+    });
   }, [ready, review, status, affected, fogDensity, focusBus, cameraSelected, latched]);
+
+  // ---- corridor states colour every watched road
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !corridor) return;
+    const ids = ["S1", "S2", "S3", "S4"];
+    const inspect = new Set(corridor.plan.inspect);
+    ids.forEach((id, i) => {
+      const seg = corridor.segments[id];
+      const m = seg ? SEGMENT_STATE[seg.state] : undefined;
+      const flagged = !!seg && seg.state !== "MONITOR";
+      map.setFeatureState(
+        { source: "segments", id: i },
+        {
+          color: m ? getComputedStyle(document.documentElement).getPropertyValue(m.color.slice(4, -1)).trim() || "#94A3B8" : "#2A405A",
+          opacity: flagged ? (inspect.has(id) ? 0.95 : 0.6) : 0,
+          dash: m?.hatch ? 0.85 : 0,
+        },
+      );
+    });
+    document.querySelectorAll<HTMLElement>(".margdrishti-seg").forEach((n) => {
+      const seg = corridor.segments[n.dataset.seg!];
+      n.dataset.corridor = seg && seg.state !== "MONITOR" ? SEGMENT_STATE[seg.state].short : "";
+      n.dataset.inspect = inspect.has(n.dataset.seg!) ? "1" : "";
+      n.dataset.focus = focusSegment === n.dataset.seg ? "1" : "";
+    });
+  }, [ready, corridor, focusSegment]);
 
   // ---- focus bus => fit its path
   useEffect(() => {
@@ -503,7 +588,7 @@ export function MapView({ review }: { review: ReviewResponse | undefined }) {
   );
   // exposed for demo controller
   useEffect(() => {
-    (window as unknown as { __drishtiMap?: typeof api }).__drishtiMap = api;
+    (window as unknown as { __margdrishtiMap?: typeof api }).__margdrishtiMap = api;
   }, [api]);
 
   if (!webgl) return <MapFallback review={review} reason="WebGL unavailable" />;

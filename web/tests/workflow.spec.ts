@@ -87,6 +87,44 @@ test.describe("road view", () => {
   test("Why? explains the evidence", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: /Why\?/ }).click();
-    await expect(page.getByText("How DRISHTI knows")).toBeVisible();
+    await expect(page.getByText("How MargDrishti knows")).toBeVisible();
+  });
+});
+
+test.describe("corridor intelligence", () => {
+  test("shows conflicting cameras and never calls a gap clear", async ({ page }) => {
+    await page.goto("/#/dispatch");
+    await page.getByRole("tab", { name: /Corridor/ }).click();
+    const panel = page.getByRole("tabpanel");
+    await expect(panel.getByText("Cameras disagree")).toBeVisible();
+    await expect(panel.getByText("No usable evidence")).toBeVisible();
+    await expect(panel.getByText(/This is not a clear reading/)).toBeVisible();
+  });
+
+  test("an extra inspection slot covers more buses", async ({ page }) => {
+    await page.goto("/#/dispatch");
+    await page.getByRole("tab", { name: /Corridor/ }).click();
+    const panel = page.getByRole("tabpanel");
+    await expect(panel.getByText(/inspect first/)).toBeVisible();
+    await expect(panel.getByText(/would add BUS-2/)).toBeVisible();
+  });
+
+  test("agreeing cameras change the segment state", async ({ page }) => {
+    await page.goto("/#/dispatch");
+    await page.getByRole("tab", { name: /Corridor/ }).click();
+    await page.getByRole("checkbox").check();
+    await expect(page.getByRole("tabpanel").getByText("Several cameras alerting")).toBeVisible();
+  });
+});
+
+test.describe("measured evidence", () => {
+  test("reports the exposure ablation from the repository files", async ({ page }) => {
+    await page.goto("/#/dispatch");
+    await page.getByRole("tab", { name: /Evidence/ }).click();
+    const panel = page.getByRole("tabpanel");
+    await expect(panel.getByText("278", { exact: true })).toBeVisible();
+    await expect(panel.getByText("24", { exact: true })).toBeVisible();
+    await expect(panel.getByText("8", { exact: true })).toBeVisible();
+    await expect(panel.getByText(/not metres of visibility and not road/)).toBeVisible();
   });
 });

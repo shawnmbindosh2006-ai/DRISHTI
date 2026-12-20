@@ -22,6 +22,12 @@ Updated 20 Dec 2026, ~12:30 IST.
 - [x] Plain-language statuses across the app; technical details behind toggles; 4 main presets
 - [x] Guided demo spans road → dispatcher → parent → bus driver; 40 Playwright tests passing
 
+- [x] Corridor intelligence panel + map states (`/v1/corridor`), SAMPLE and LIVE
+- [x] Measured-evidence tab: exposure ablation, stress table, confusion matrices
+- [x] Depth-vs-uniform fit and retention curve drawn in the agent trace
+- [x] Guided demo extended to 14 steps across road, corridor, evidence, approval, parent
+- [x] 56 Playwright tests passing; screenshots refreshed from the production build
+
 ## Next
 1. Push branch (blocked: GitHub not linked for the Claude session at time of writing).
 2. Deploy `web/` to Amplify Hosting and add the URL to the root README.

@@ -399,7 +399,7 @@ function WhySheet({ review, onClose }: { review?: ReviewResponse; onClose(): voi
       >
         <div className="flex items-center gap-2">
           <Info size={16} className="text-ice" />
-          <h2 className="text-[16px] font-semibold">{L("How DRISHTI knows", "DRISHTI को कैसे पता चला")}</h2>
+          <h2 className="text-[16px] font-semibold">{L("How MargDrishti knows", "MargDrishti को कैसे पता चला")}</h2>
           <button onClick={onClose} className="ml-auto text-fg-3 hover:text-fg" aria-label="Close">
             <X size={18} />
           </button>

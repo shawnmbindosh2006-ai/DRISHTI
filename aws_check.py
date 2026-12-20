@@ -17,12 +17,12 @@ def request(path,payload,expected=200):
 
 @mock_aws
 def test_flow():
-    os.environ.update(AWS_DEFAULT_REGION="us-east-1",TABLE_NAME="reviews",AUDIO_BUCKET="drishti-replay",MODEL_ID="")
+    os.environ.update(AWS_DEFAULT_REGION="us-east-1",TABLE_NAME="reviews",AUDIO_BUCKET="margdrishti-replay",MODEL_ID="")
     boto3.client("dynamodb").create_table(TableName="reviews",BillingMode="PAY_PER_REQUEST",
         KeySchema=[{"AttributeName":"incident","KeyType":"HASH"}],
         AttributeDefinitions=[{"AttributeName":"incident","AttributeType":"S"}])
     s3=boto3.client("s3")
-    s3.create_bucket(Bucket="drishti-replay")
+    s3.create_bucket(Bucket="margdrishti-replay")
     assert request("timeline",{"frames":[.85,.9]})["points"][-1]["phase"]=="SUSTAINED"
     from vision import ROOT
     assert request("corridor",json.loads((ROOT/"corridor.json").read_text()))["plan"]["inspect"]==["S1"]
@@ -38,7 +38,7 @@ def test_flow():
         assert polly.synthesize_speech.call_count==1
         request("approve",{**a,"delay_minutes":20},400)
         request("approve",{**a,"incident":request("review",{"scenario":"blocked"})["incident"]},400)
-    assert s3.list_objects_v2(Bucket="drishti-replay")["KeyCount"]==1
+    assert s3.list_objects_v2(Bucket="margdrishti-replay")["KeyCount"]==1
     print("PASS: review, conditional approval, private audio stub, retry, conflict, covered lens")
 
 

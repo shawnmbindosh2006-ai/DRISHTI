@@ -102,6 +102,42 @@ export interface TimelineResponse {
   policy: { consecutive_alerts: number; consecutive_clear: number };
 }
 
+/* ---- POST /v1/corridor (corridor.py) ---- */
+export type SegmentState = "CONFLICT" | "MULTIPLE_SIGNALS" | "SINGLE_SIGNAL" | "UNRESOLVED" | "EVIDENCE_GAP" | "MONITOR";
+
+export interface CameraReport extends TimelinePoint {
+  camera: string;
+}
+export interface SegmentIntel {
+  state: SegmentState;
+  reports: CameraReport[];
+  has_gap: boolean;
+  buses: string[];
+}
+export interface InspectionPlan {
+  inspect: string[];
+  covered_routes: string[];
+  stop_visits: number;
+  pending: string[];
+}
+export interface CorridorCamera {
+  camera: string;
+  segment: string;
+  frames: TimelineFrame[];
+}
+export interface CorridorRequest {
+  budget: number;
+  routes: RouteSpec[];
+  cameras: CorridorCamera[];
+}
+export interface CorridorResponse {
+  source: string;
+  diagnostic_only: boolean;
+  segments: Record<string, SegmentIntel>;
+  plan: InspectionPlan;
+  expanded_plan: InspectionPlan;
+}
+
 export interface Health {
   ready: boolean;
   mode: string;
@@ -119,10 +155,11 @@ export class ApiError extends Error {
   }
 }
 
-export interface DrishtiApi {
+export interface MargDrishtiApi {
   mode: DataMode;
   health(signal?: AbortSignal): Promise<Health>;
   review(req: ReviewRequest, signal?: AbortSignal): Promise<ReviewResponse & { sampleDensity?: number }>;
   approve(req: ApproveRequest, signal?: AbortSignal): Promise<ApproveResponse>;
   timeline(frames: TimelineFrame[], signal?: AbortSignal): Promise<TimelineResponse>;
+  corridor(req: CorridorRequest, signal?: AbortSignal): Promise<CorridorResponse>;
 }

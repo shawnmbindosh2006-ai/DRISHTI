@@ -9,7 +9,7 @@ Branch from main into frontend-transport. Own only web/ and its tests. Read ../c
 
 ## Arctic_FROGs · product direction
 
-Build the first screen around one decision. Can the coordinator identify which departures need a call within ten seconds? Start in the working console. No landing-page gate. Use a restrained midnight palette, warm ivory text, one icy accent, and a small original frog mark formed from two camera apertures. Keep the team signature in the footer. Reserve amber and red for evidence. Use a legible sans with tabular times and keyboard focus rings. No decorative KPI cards or fake live counters.
+Build the first screen around one decision. Can the coordinator identify which departures need a call within ten seconds? Start in the working console. No landing-page gate. Use a restrained midnight palette, warm ivory text, one icy accent, and the MargDrishti mark formed from two converging sightlines. Keep the team signature in the footer. Reserve amber and red for evidence. Use a legible sans with tabular times and keyboard focus rings. No decorative KPI cards or fake live counters.
 
 - Desktop: coordinated route schematic and incident inspector with a shared timeline. Mobile: route summary first, camera and evidence below, sticky review control. Keep the map legible at 360px and 1440px. Show BUS-2 bypassing S1 even during a red incident.
 - Build a native range control with keyboard stepping, visible labels and reduced-motion support. Sync road image, contrast bars and trace on the same response. Cancel stale requests. Include loading, empty, error, expired and retry states. Never hide a failed API request behind mock results.

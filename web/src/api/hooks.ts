@@ -4,9 +4,9 @@ import { CAMERA, CONTRACT_ROUTES } from "../data/network";
 import { useStore } from "../state/store";
 import { liveApi } from "./live";
 import { sampleApi } from "./sample";
-import type { DataMode, DrishtiApi, ReviewRequest, TimelineFrame } from "./types";
+import type { CorridorRequest, DataMode, MargDrishtiApi, ReviewRequest, TimelineFrame } from "./types";
 
-export const apiFor = (m: DataMode): DrishtiApi => (m === "live" ? liveApi : sampleApi);
+export const apiFor = (m: DataMode): MargDrishtiApi => (m === "live" ? liveApi : sampleApi);
 export const useApi = () => apiFor(useStore((s) => s.mode));
 
 function useDebounced<T>(value: T, ms: number) {
@@ -87,6 +87,18 @@ export function useHealth() {
     queryFn: ({ signal }) => apiFor(mode).health(signal),
     refetchInterval: mode === "live" ? 10_000 : false,
     retry: 0,
+  });
+}
+
+/** POST /v1/corridor for the whole watched corridor at a given inspection budget. */
+export function useCorridor(req: CorridorRequest) {
+  const mode = useStore((s) => s.mode);
+  return useQuery({
+    queryKey: ["corridor", mode, req.budget, JSON.stringify(req.cameras)],
+    queryFn: ({ signal }) => apiFor(mode).corridor(req, signal),
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    retry: mode === "live" ? 1 : 0,
   });
 }
 

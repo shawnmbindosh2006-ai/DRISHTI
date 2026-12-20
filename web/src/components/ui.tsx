@@ -4,34 +4,13 @@ import type { ReactNode } from "react";
 import type { Status } from "../api/types";
 import { STATUS_META } from "../lib/status";
 
-/** DRISHTI mark: two camera apertures read as a frog's eyes above a horizon line. */
+/** Offset sightlines converge at a shared vanishing point: the MargDrishti mark. */
 export function Logo({ size = 28, className }: { size?: number; className?: string }) {
-  const blades = [0, 60, 120, 180, 240, 300];
-  const eye = (cx: number) => (
-    <g transform={`translate(${cx} 13)`}>
-      <circle r="7.2" fill="#0D1724" stroke="#56D9F5" strokeWidth="1.6" />
-      {blades.map((a) => (
-        <line
-          key={a}
-          x1="0"
-          y1="-2.6"
-          x2="0"
-          y2="-7"
-          stroke="#56D9F5"
-          strokeOpacity="0.55"
-          strokeWidth="1"
-          transform={`rotate(${a + 18})`}
-        />
-      ))}
-      <circle r="2.3" fill="#F1F5F9" />
-    </g>
-  );
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" className={className} aria-hidden="true">
-      {eye(10.5)}
-      {eye(25.5)}
-      <path d="M3 27.5 Q18 20.5 33 27.5" fill="none" stroke="#50E3B2" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M8 31.5 Q18 27.5 28 31.5" fill="none" stroke="#50E3B2" strokeOpacity="0.45" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M3.5 7.5 L15 3.5 L32.5 18 L15 32.5 L3.5 28.5 L23 18 Z" fill="#56D9F5" fillOpacity=".10" />
+      <path d="M3.5 7.5 L23 18 L3.5 28.5 M15 3.5 L32.5 18 L15 32.5" fill="none" stroke="#56D9F5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="23" cy="18" r="2.5" fill="#50E3B2" />
     </svg>
   );
 }

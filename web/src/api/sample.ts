@@ -11,11 +11,13 @@
 import {
   ApiError,
   type ApproveResponse,
-  type DrishtiApi,
+  type MargDrishtiApi,
   type Phase,
   type ReviewResponse,
   type Scenario,
   type Status,
+  type CorridorRequest,
+  type CorridorResponse,
   type TimelineFrame,
   type TimelinePoint,
   type TimelineResponse,
@@ -66,7 +68,7 @@ interface TimelineData {
   presets: Record<string, { frames: TimelineFrame[]; response: TimelineResponse }>;
 }
 
-export const sampleApi: DrishtiApi = {
+export const sampleApi: MargDrishtiApi = {
   mode: "sample",
   async health() {
     return { ready: true, mode: "sample" };
@@ -153,7 +155,25 @@ export const sampleApi: DrishtiApi = {
     });
     return { points, source: "synthetic", diagnostic_only: true, policy: { consecutive_alerts: 2, consecutive_clear: 3 } };
   },
+  async corridor(req, signal) {
+    const data = await load<CorridorData>("corridor");
+    await sleep(200, signal);
+    const key = JSON.stringify(req.cameras);
+    for (const v of Object.values(data.variants)) {
+      if (JSON.stringify(v.request.cameras) === key) return v.response;
+    }
+    const b = data.budgets[String(req.budget)];
+    if (!b) throw new ApiError("Inspection budget must be 0 to 4", "http", 400);
+    return b;
+  },
 };
+
+interface CorridorData {
+  request: CorridorRequest;
+  budgets: Record<string, CorridorResponse>;
+  variants: Record<string, { request: CorridorRequest; response: CorridorResponse }>;
+}
+export const loadCorridor = () => load<CorridorData>("corridor");
 
 export const SAMPLE_SCENARIOS: Scenario[] = ["fog", "clear", "blocked", "blur", "stale", "partial", "glare"];
 export const TIMELINE_PRESETS = {

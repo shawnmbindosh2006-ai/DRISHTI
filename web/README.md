@@ -1,6 +1,6 @@
-# DRISHTI · Transport command (web/)
+# MargDrishti · Transport command (web/)
 
-Dispatcher and parent frontend for **DRISHTI** · Team Arctic_FROGs · AWS × WeMakeDevs Winter Hacks 2026.
+Dispatcher and parent frontend for **MargDrishti** · Team Arctic_FROGs · AWS × WeMakeDevs Winter Hacks 2026.
 
 It opens on a **live 3D road view** for people on the move (school bus driver, car, cycle, walking): one plain warning, the distance to the foggy stretch, what to do, and optional voice alerts in English or Hindi. A **Dispatcher** tab shows the map of a simulated school-bus network in Sonipat, Haryana, and a **Parent** tab shows the family's phone. A fog slider drives the backend's real vision model through `POST /v1/review`. The interface shows which buses are exposed, why BUS-2 is not, the agent's read-only investigation, and a human approval that produces a bilingual **preview**. Nothing is sent to anyone.
 
@@ -45,14 +45,18 @@ The fog slider is labelled **simulation input**; the badge beside it is **model 
 
 ## Screens
 
+Screenshots from the previous branding may remain until refreshed; the running application uses MargDrishti.
+
 | | |
 | --- | --- |
-| ![Clear morning](docs/screenshots/01-clear.png) | ![Investigation trace](docs/screenshots/03-investigation.png) |
-| Clear morning: no review requested | Agent trace in plain language, with raw output |
-| ![Approval](docs/screenshots/04-approval.png) | ![Parent preview](docs/screenshots/05-parent.png) |
-| Dispatcher approval: `delivery: preview-only` | Parent phone, Hindi/English, marked not delivered |
-| ![Obstruction](docs/screenshots/06-obstruction.png) | ![Timeline](docs/screenshots/07-timeline.png) |
-| Lens covered: UNKNOWN, approval disabled, earlier RED held | `/v1/timeline` phases, gaps for missing evidence |
+| ![Road view, clear](docs/screenshots/00-road-clear.png) | ![Road view, dense fog](docs/screenshots/01-road-fog.png) |
+| Road view: camera ahead sees clearly | Fog thickens as the measured contrast falls |
+| ![Corridor](docs/screenshots/03-corridor.png) | ![Evidence](docs/screenshots/05-evidence.png) |
+| Corridor: five cameras, disagreement on S1, inspection priority | Measured exposure ablation and stress table |
+| ![Investigation](docs/screenshots/04-investigation.png) | ![Approval](docs/screenshots/07-approval.png) |
+| Agent trace with the depth-vs-uniform fit drawn to scale | Dispatcher approval, `delivery: preview-only` |
+| ![Parent](docs/screenshots/08-parent.png) | ![Obstruction](docs/screenshots/09-obstruction.png) |
+| Parent phone, Hindi/English, marked not delivered | Lens covered: no reading, approval disabled, warning held |
 
 ## Features
 
@@ -61,17 +65,19 @@ The fog slider is labelled **simulation input**; the badge beside it is **model 
 - **Command centre.** MapLibre map with routes (BUS-7 S2→S1, BUS-9 S3→S1, BUS-2 S4), animated buses, stops, school, CAM-01 with its view cone, the S1 incident highlight and a fog field. Without basemap tiles it draws a local survey grid; without WebGL it switches to an SVG schematic.
 - **Camera intelligence.** Draggable reference/current comparison (keyboard accessible), DA3 depth view, near/middle/far retention, camera health, depth-pattern fit, frame age, planner and source.
 - **Winter digital twin.** Native range control (0–1, step 0.05) and presets: clear, light, moderate, dense, sudden drop, obstruction, partial cover, blur, glare, stale feed, recovery.
+- **Corridor intelligence (`POST /v1/corridor`).** Five simulated cameras over four roads. Each road gets a state the backend decides: cameras disagree, several alerting, one alerting, warning-then-blind, no usable evidence, or nothing flagged. A clear camera never outvotes an alerting one, and a gap is never shown as clear. An inspection-budget slider runs the backend's exact set-cover search and shows what one more slot would buy, counting each bus once. Segment states colour the map and a legend sits over it.
+- **Measured evidence tab.** The repository's own evaluation files, not browser estimates: the paired exposure ablation (24 raw errors versus 8 after correction over 278 scored synthetic frames at seven camera gains), the perturbation stress table before and after, and both classifier confusion matrices, each labelled synthetic-only with the reproduction commands.
 - **Temporal analysis.** Five recorded sequences on `/v1/timeline`, a retention chart with phase shading, playback, a scrubber, latch state, and a link to inspect any frame with `/v1/review`.
 - **Explainable investigation.** `check_camera`, `test_haze`, `trace_routes` and `check_alternative` are shown in policy order, with tools that did not run marked. Every number comes from the trace.
 - **Human in the loop.** The review drawer has evidence, affected departures with proposed times, a 5–30 minute delay choice and `POST /v1/approve`. It handles expiry, rejected and conflicting approvals, and lets you re-run the review. Approval is disabled for UNKNOWN or non-review actions.
 - **Latched warning.** A camera fault never visually clears an earlier AMBER/RED decision. It is held until a usable frame reads GREEN.
 - **Parent view.** Phone overlay or a standalone `#/parent` route, with fictitious children, scheduled and updated pickup, bus progress, EN/हिंदी, acknowledgement and history. "Listen" uses the browser's own speech synthesis (not Polly) where available. It is kept in sync across tabs with BroadcastChannel.
-- **Guided demo.** 11 captioned steps, about 90 seconds, moving from the road view to the dispatcher, the parent phone and back to the bus driver. Keyboard control (← → space), pauses for the human approval click, replay and exit.
+- **Guided demo.** 14 captioned steps, about 90 seconds, moving from the road view to the dispatcher, the parent phone and back to the bus driver. Keyboard control (← → space), pauses for the human approval click, replay and exit.
 
 ## AWS
 
 - **Amplify Hosting:** `amplify.yml` builds `web/` and serves `dist/`. Routing is hash-based, so no rewrite rules are needed.
-- **API Gateway / Lambda / DynamoDB / S3 / Polly / Bedrock** belong to the backend (see [`../AWS.md`](../AWS.md)). The deployed API uses IAM authorization, so a public browser app needs an authenticated proxy before it can call it. Until then, the hosted frontend runs in SAMPLE mode, and LIVE is for a local or proxied backend. No cloud integration is claimed for the browser.
+- **API Gateway / Lambda / DynamoDB / S3 / Polly / Bedrock / CloudWatch / X-Ray** belong to the backend — see [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for what each one does and how it was verified, and [`../AWS.md`](../AWS.md) for the runbook. The deployed API uses IAM authorization, so a public browser app needs an authenticated proxy before it can call it. Until then, the hosted frontend runs in SAMPLE mode, and LIVE is for a local or proxied backend. No cloud integration is claimed for the browser.
 
 ## Tests
 
@@ -80,12 +86,13 @@ npm run typecheck
 PW_CHANNEL=chrome npm run test:e2e   # or: npx playwright install chromium && npm run test:e2e
 ```
 
-Playwright runs the road view, the full fog → review → approval → parent flow, obstruction handling, timeline phases and the Hindi parent route at 1440, 1280, 768 and 375 px (40 tests). `node scripts/shot.mjs <url> <out.png> <w> <h>` takes ad-hoc screenshots.
+Playwright runs the road view, the full fog → review → approval → parent flow, corridor conflict and inspection priority, the measured-evidence figures, obstruction handling, timeline phases and the Hindi parent route at 1440, 1280, 768 and 375 px (56 tests). `node scripts/shot.mjs <url> <out.png> <w> <h>` takes ad-hoc screenshots. After `npm run build`, run `node scripts/record_screenshots.mjs` to refresh the eleven committed documentation screenshots.
 
 ## Structure
 
 ```
 src/api/        types.ts (contract), live.ts (fetch + validation), sample.ts (recorded replay), hooks.ts (TanStack Query)
+src/components/ CorridorPanel.tsx, ResearchPanel.tsx — corridor intelligence and measured evidence
 src/data/       network.ts (segments, stops, buses, timetable), encoded.ts (OSRM polylines)
 src/state/      store.ts (Zustand)
 src/components/ MapView, CameraPanel, InvestigationPanel, TimelinePanel, ReviewDrawer, FleetPanel, TwinDock, TopBar
@@ -101,5 +108,5 @@ public/sample/  recorded backend outputs
 - [MapLibre GL JS](https://maplibre.org) (BSD-3-Clause). Basemap tiles from [OpenFreeMap](https://openfreemap.org) using OpenMapTiles data, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
 - Road geometry from the [OSRM](https://project-osrm.org) demo server over OpenStreetMap data (ODbL), fetched 20 Dec 2026 and bundled in `src/data/encoded.ts`.
 - Fonts: [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL 1.1) via Fontsource.
-- The DRISHTI and Arctic_FROGs marks are original.
+- The MargDrishti icon and Arctic_FROGs visual identity were created for this project; the name has not been trademark-cleared.
 - **AI assistance:** this frontend was written with Claude (Anthropic). The backend credits OpenAI Codex and ChatGPT in the root README.

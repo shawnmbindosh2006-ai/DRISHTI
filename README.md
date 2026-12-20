@@ -1,12 +1,26 @@
-# DRISHTI · Arctic_FROGs
-**Winter fog visibility review for school bus dispatchers** · WeMakeDevs × AWS Winter Hacks 2026
+# MargDrishti · Arctic_FROGs
+**Intelligence for the road ahead.** Spatial road intelligence for low-visibility mobility · WeMakeDevs × AWS Winter Hacks 2026
 
-[![Test and build](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/workflows/check.yml/badge.svg)](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions) · [Browser demo](DRISHTI.html) · [Transport handoff](HANDOFF.md) · [AWS runbook](AWS.md) · [Model notes](VISION.md)
+[![Test and build](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions/workflows/check.yml/badge.svg)](https://github.com/shawnmbindosh2006-ai/DRISHTI/actions) · [Browser demo](MargDrishti.html) · [Transport handoff](HANDOFF.md) · [AWS runbook](AWS.md) · [Model notes](VISION.md) · [Final sprint](SPRINT.md)
 
-At 6 am two of three school buses share a stretch of road. The far landmarks fade. Which departures need review? DRISHTI checks a fixed camera, identifies the exposed routes and lets the dispatcher preview a delay in English and Hindi.
+At 6 am two of three school buses share a stretch of road. The far landmarks fade. Which departures need review? MargDrishti checks a fixed camera, identifies the exposed routes and lets the dispatcher preview a delay in English and Hindi.
 
-## Try it in one minute
-Download **DRISHTI.html** using GitHub's Download raw file button and open it in a browser. The self-contained page renders fog, measures gradients and runs the trained network on your device. No account, server or network is required. The clear frame, DA3 depth map, feature masks and eleven comparison templates are precomputed.
+[Video recording handoff](VIDEO_HANDOFF.md)
+
+## Interactive transport command centre
+
+The React application includes a 3D road view, dispatcher map, evidence inspector, timeline, bilingual parent preview and guided demo. From the repository root:
+
+```sh
+cd web
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Select Dispatcher to switch between SAMPLE (recorded model outputs) and LIVE (start `python server.py` in another terminal from the repository root). See the [frontend runbook](web/README.md).
+
+## Try the offline model in one minute
+Download **MargDrishti.html** using GitHub's Download raw file button and open it in a browser. The self-contained page renders fog, measures gradients and runs the trained network on your device. No account, server or network is required. The clear frame, DA3 depth map, feature masks and eleven comparison templates are precomputed.
 
 1. Compare **Fog** at 85% with **Clear reference**. The near band retains about 61% of its edge contrast, the far band about 8%.
 2. Open **DA3 depth map** to see the precomputed relative depth that drives the simulation.
@@ -49,7 +63,7 @@ The working demonstration uses simulated routes, gradient bands rather than iden
 - [Depth Anything 3 Small](https://huggingface.co/depth-anything/DA3-SMALL), ByteDance and contributors, Apache 2.0. [Quantized ONNX conversion](https://huggingface.co/ohaiibuzzle/DA3-ONNX) by ohaiibuzzle, Apache 2.0. Model weights are downloaded separately.
 - Research inspiration — [Clear2Fog](https://arxiv.org/abs/2605.12608) and [Hybrid Contrast-Aware Fog Detection](https://diglib.eg.org/items/ed91e29c-e637-4311-8f65-3b7ea278f6cb). Our implementation uses gradient projection and a small MLP. We did not reproduce either full research system.
 - Libraries and tools — NumPy, Pillow, PyTorch, ONNX Runtime, AWS SAM, Boto3, AWS Lambda Powertools, Moto and Playwright. See [attribution](CREDITS.md).
-- AI coding and research assistance to date — OpenAI Codex and ChatGPT. Add other assistants actually used by collaborators before submitting.
+- AI coding and research assistance to date — OpenAI Codex and ChatGPT; Anthropic Claude for frontend development.
 
 
 

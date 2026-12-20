@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "../state/store";
 
 type MapApi = { overview(): void; focusS1(): void };
-const map = () => (window as unknown as { __drishtiMap?: MapApi }).__drishtiMap;
+const map = () => (window as unknown as { __margdrishtiMap?: MapApi }).__margdrishtiMap;
 
 interface Step {
   title: string;
@@ -86,11 +86,41 @@ export const STEPS: Step[] = [
     run: () => S().setTab("investigation"),
   },
   {
+    title: "The whole corridor",
+    caption: "Five cameras over four roads. On S1 two cameras disagree — the clear one does not win. S2 went blind after a warning, S4 is stale.",
+    ms: 8500,
+    run: () => {
+      S().setTab("corridor");
+      map()?.overview();
+    },
+  },
+  {
+    title: "Where to send one inspection",
+    caption: "The optimiser clears the most pickups per slot, counting each bus once. A second slot would add BUS-2 and one more pickup.",
+    ms: 7500,
+    run: () => {
+      S().setTab("corridor");
+      S().setFocusSegment("S1");
+    },
+  },
+  {
+    title: "Measured, not asserted",
+    caption: "A camera gain change mimics fog. Fitting it out cut errors from 24 to 8 across 278 scored synthetic frames.",
+    ms: 8000,
+    run: () => {
+      S().setFocusSegment(null);
+      S().setTab("research");
+    },
+  },
+  {
     title: "A human decides",
     caption: "Pick a delay and click Approve. The demo continues after the dispatcher's click.",
     ms: 0,
     waitFor: "approval",
-    run: () => S().setDrawer(true),
+    run: () => {
+      S().setTab("camera");
+      S().setDrawer(true);
+    },
   },
   {
     title: "Parents are told",
@@ -113,7 +143,7 @@ export const STEPS: Step[] = [
   },
   {
     title: "Camera blocked",
-    caption: "If the lens is covered, DRISHTI says it can't see. It keeps the earlier warning and never shows 'clear'.",
+    caption: "If the lens is covered, MargDrishti says it can't see. It keeps the earlier warning and never shows 'clear'.",
     ms: 7500,
     run: () => S().setScenario("blocked", 0, "blocked"),
   },
