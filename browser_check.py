@@ -24,6 +24,9 @@ with sync_playwright() as p:
     for _ in range(4):
         slider.press("PageUp")
     expect(page.locator("#status")).to_have_text("AMBER")
+    page.get_by_role("button",name="Dim light").click()
+    expect(page.locator("#trace")).to_contain_text("Exposure correction")
+    expect(page.locator("#status")).to_have_text("AMBER")
     slider.press("End")
     expect(page.locator("#status")).to_have_text("RED")
     page.get_by_role("button",name="Blur",exact=True).click()

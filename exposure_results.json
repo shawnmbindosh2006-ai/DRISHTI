@@ -1,0 +1,58 @@
+[
+  {
+    "gain": 0.52,
+    "frames": 41,
+    "abstained": 4,
+    "raw_errors": 10,
+    "adjusted_errors": 1,
+    "applied": 37
+  },
+  {
+    "gain": 0.61,
+    "frames": 41,
+    "abstained": 4,
+    "raw_errors": 6,
+    "adjusted_errors": 2,
+    "applied": 37
+  },
+  {
+    "gain": 0.74,
+    "frames": 41,
+    "abstained": 1,
+    "raw_errors": 4,
+    "adjusted_errors": 1,
+    "applied": 39
+  },
+  {
+    "gain": 0.82,
+    "frames": 41,
+    "abstained": 0,
+    "raw_errors": 2,
+    "adjusted_errors": 2,
+    "applied": 12
+  },
+  {
+    "gain": 0.94,
+    "frames": 41,
+    "abstained": 0,
+    "raw_errors": 1,
+    "adjusted_errors": 1,
+    "applied": 0
+  },
+  {
+    "gain": 1.0,
+    "frames": 41,
+    "abstained": 0,
+    "raw_errors": 0,
+    "adjusted_errors": 0,
+    "applied": 0
+  },
+  {
+    "gain": 1.06,
+    "frames": 41,
+    "abstained": 0,
+    "raw_errors": 1,
+    "adjusted_errors": 1,
+    "applied": 0
+  }
+]

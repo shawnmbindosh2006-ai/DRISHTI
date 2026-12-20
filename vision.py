@@ -103,6 +103,21 @@ def classify(values,model):
     return m["classes"][int(logits.argmax())]
 
 
+def exposure_fit(depth,evidence,values):
+    """Fit log(retained contrast) = log(gain) - extinction * relative depth."""
+    raw=np.asarray(values,dtype=float)
+    if raw.shape!=(3,) or raw.min()<.02:
+        return raw,{"applied":False}
+    x=np.array([np.median(depth[m]) for m in evidence.groups])
+    y=np.log(raw)
+    slope,offset=np.polyfit(x,y,1)
+    error=float(np.max(np.abs(y-(offset+slope*x))))
+    gain=float(np.exp(offset))
+    apply=bool(.45<=gain<=.85 and -.05>slope>=-4.0 and error<.12)
+    return (raw/gain if apply else raw),dict(applied=apply,gain=round(gain,3),
+        log_residual=round(error,4),relative_extinction=round(float(-slope),3))
+
+
 def assess(ref,depth,frame,age=0,model=ROOT/"model.json"):
     if not np.isfinite(age) or age<0:
         return "UNKNOWN", [], "invalid frame age"
@@ -118,7 +133,8 @@ def assess(ref,depth,frame,age=0,model=ROOT/"model.json"):
         return "UNKNOWN", [], str(e)
     if values is None:
         return "UNKNOWN", [], reason
-    return classify(values,model), [round(v,3) for v in values], reason
+    corrected,_=exposure_fit(depth,evidence,values)
+    return classify(corrected,model), [round(v,3) for v in values], reason
 
 
 def simulate(ref,depth,scenario,density):
@@ -126,9 +142,9 @@ def simulate(ref,depth,scenario,density):
         frame=fog(ref,depth,density)
         ImageDraw.Draw(frame).rectangle((0,0,SIZE[0]//3,SIZE[1]),fill="black")
         return frame
-    if scenario=="glare":
+    if scenario in ("glare","dim"):
         from PIL import ImageEnhance
-        return ImageEnhance.Brightness(fog(ref,depth,density)).enhance(1.3)
+        return ImageEnhance.Brightness(fog(ref,depth,density)).enhance(1.3 if scenario=="glare" else .65)
     if scenario=="blocked":
         return Image.new("RGB",SIZE,"black")
     if scenario=="blur":

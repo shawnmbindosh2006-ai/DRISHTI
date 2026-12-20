@@ -18,6 +18,17 @@ function luma(frame){
  }
  return y
 }
+function compensate(raw){
+ if(!raw||Math.min(...raw)<.02)return {input:raw,applied:false}
+ const x=calibration.centers,y=raw.map(Math.log)
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length
+ const mx=mean(x),my=mean(y)
+ const slope=mean(x.map((v,i)=>(v-mx)*(y[i]-my)))/mean(x.map(v=>(v-mx)**2))
+ const offset=my-slope*mx,gain=Math.exp(offset)
+ const err=Math.max(...x.map((v,i)=>Math.abs(y[i]-offset-slope*v)))
+ const applied=gain>=.45&&gain<=.85&&slope<-.05&&slope>=-4&&err<.12
+ return {input:applied?raw.map(v=>v/gain):raw,applied,gain}
+}
 function predict(features){
  const dot=(v,w,b)=>w.reduce((s,row,i)=>[...s,row.reduce((a,t,k)=>a+t*v[k],b[i])],[])
  const m=calibration.model, x=features.map((t,i)=>(t-m.mean[i])/m.std[i])
@@ -92,10 +103,10 @@ async function post(path,data){
  }
  const {original,z,blur,blocked}=await setup
  const frame=data.scenario==='blocked'?blocked:data.scenario==='blur'?blur:
-      synthesize(original,z,['fog','partial','glare'].includes(data.scenario)?data.density:0)
- if(data.scenario==='partial'||data.scenario==='glare'){
+      synthesize(original,z,['fog','partial','glare','dim'].includes(data.scenario)?data.density:0)
+ if(['partial','glare','dim'].includes(data.scenario)){
   for(let i=0;i<pixels;i++){
-   const factor=data.scenario==='glare'?1.3:(i%width<=106?0:1)
+   const factor=data.scenario==='dim'?.65:data.scenario==='glare'?1.3:(i%width<=106?0:1)
    for(let c=i*4;c<i*4+3;c++)frame.data[c]=Math.floor(frame.data[c]*factor)
   }
  }
@@ -103,15 +114,17 @@ async function post(path,data){
  const age=data.scenario==='stale'?120:0
  const evidence=age>90?{reason:'stale frame'}:clippedRegion(original,frame)?{reason:'new black or saturated regions'}:measure(frame)
  const retention=(evidence.ratios||[]).map(round)
- let status=evidence.ratios?predict(evidence.ratios):'UNKNOWN', reason=evidence.reason
+ const lighting=compensate(evidence.ratios)
+ let status=evidence.ratios?predict(lighting.input):'UNKNOWN', reason=evidence.reason
  const trace=[{tool:'check_camera',result:{reason,age_seconds:age}}]
  let affected=[]
  if(status==='AMBER'||status==='RED'){
-  const center=retention.reduce((a,b)=>a+b,0)/3
-  const uniform=dist(retention,[center,center,center])
-  const residuals=calibration.templates.map(t=>dist(retention,t))
+  const adjusted=lighting.input.map(round)
+  const center=adjusted.reduce((a,b)=>a+b,0)/3
+  const uniform=dist(adjusted,[center,center,center])
+  const residuals=calibration.templates.map(t=>dist(adjusted,t))
   const error=Math.min(...residuals), fit=residuals.indexOf(error)/10
-  trace.push({tool:'test_haze',result:{depth_error:round(error),uniform_error:round(uniform)}})
+  trace.push({tool:'test_haze',result:{lighting,depth_error:round(error),uniform_error:round(uniform)}})
   if(error+.04>=uniform||error>=.22){status='UNKNOWN';reason='Ambiguous depth pattern'}
   else{
    const rows=calibration.routes.filter(row=>row.segments.includes('S1'))

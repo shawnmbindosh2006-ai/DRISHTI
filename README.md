@@ -22,7 +22,7 @@ python -m pip install -r requirements.txt
 python server.py
 ```
 
-Open http://127.0.0.1:8765. The server computes the features and classification on every request. The HTTP lab uses synthetic images and an in-memory incident store. The [contract](contract.json) includes an example request, tool trace and response. To run checks use `python -m unittest -v`. Rebuild the on-device lab with `python export_live.py`. For a separate 27-scenario replay, run `python export_demo.py` and open runs/replay.html.
+Open http://127.0.0.1:8765. The server computes the features and classification on every request. The HTTP lab uses synthetic images and an in-memory incident store. The [contract](contract.json) includes an example request, tool trace and response. To run checks use `python -m unittest -v`. Rebuild the on-device lab with `python export_live.py`. For a separate 88-scenario replay, run `python export_demo.py` and open runs/replay.html.
 
 ## Does the signal persist?
 POST /v1/timeline with {"frames":[0.1,0.65,0.85,"blocked",0.1,0.1,0.1]}. The first warning appears immediately. Two successive elevated samples mark sustained degradation. Missing evidence interrupts the streak but cannot erase a latched warning. Three consecutive low-attenuation frames reset the diagnostic marker. These are unvalidated demo settings. The timeline never authorizes dispatch.
@@ -56,3 +56,6 @@ The working demonstration uses simulated routes, gradient bands rather than iden
 
 ## One more inspection slot
 [Corridor example](corridor.json) for POST /v1/corridor combines conflicting cameras on S1, a failed lens after a sustained warning on S2, and a stale report on S4. One inspection covers three scheduled stop visits. A second inspection adds one more. An exact set coverage search avoids double-counting a bus that crosses several segments. [Integration details and limitations](HANDOFF.md).
+
+## Dim-light experiment
+Set the slider to 40% and select Dim light. The trace shows the estimated exposure correction while the three bars retain measured contrast. [Paired evaluation and limitations](VISION.md) compare 287 synthetic frames with and without compensation.

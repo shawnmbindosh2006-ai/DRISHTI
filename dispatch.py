@@ -9,7 +9,7 @@ import time
 import uuid
 import numpy as np
 from PIL import Image
-from vision import ROOT, assess, calibrated_fixture, simulate, fog, Evidence
+from vision import ROOT, assess, calibrated_fixture, simulate, fog, Evidence, exposure_fit
 
 CONTRACT = json.loads((ROOT/"contract.json").read_text(encoding="utf-8"))
 TOOLS = {
@@ -66,7 +66,7 @@ def png(image):
 def compare_hypotheses(ref,depth,values):
     # A uniform exposure change should reduce all gradient bands similarly.
     evidence=Evidence(ref,depth)
-    x=np.asarray(values)
+    x,lighting=exposure_fit(depth,evidence,values)
     flat=float(np.linalg.norm(x-x.mean()))
     scores=[]
     for b in np.linspace(0,1,11):
@@ -74,7 +74,7 @@ def compare_hypotheses(ref,depth,values):
         if template is not None:
             scores.append((float(np.linalg.norm(x-template)),float(b)))
     residual,density=min(scores,default=(10.,0.))
-    return {"best_simulated_density":round(density,2),"depth_error":round(residual,3),
+    return {"lighting":lighting,"best_simulated_density":round(density,2),"depth_error":round(residual,3),
             "uniform_error":round(flat,3),"favours_depth":residual+.04<flat and residual<.22}
 
 

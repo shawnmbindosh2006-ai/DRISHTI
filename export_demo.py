@@ -5,8 +5,8 @@ import json
 
 def build():
     records={}
-    for mode in ["partial","glare","clear","blocked","blur","stale","fog"]:
-        for value in (range(0,101,5) if mode=="fog" else [0]):
+    for mode in ["partial","glare","dim","clear","blocked","blur","stale","fog"]:
+        for value in (range(0,101,5) if mode in ("fog","partial","glare","dim") else [0]):
             r=review({"scenario":mode,"density":value/100})
             r["incident"]=mode+str(value)
             if r["action"]=="REQUEST_REVIEW":
@@ -18,7 +18,7 @@ def build():
     start=text.index("async function post(")
     end=text.index("function showImage",start)
     playback="""async function post(path,data){
-      if(path==='review')return records[data.scenario+(data.scenario==='fog'?Math.round(data.density*20)*5:0)]
+      if(path==='review')return records[data.scenario+(['fog','partial','glare','dim'].includes(data.scenario)?Math.round(data.density*20)*5:0)]
       return records[data.incident].previews[data.delay_minutes]
     }
     """

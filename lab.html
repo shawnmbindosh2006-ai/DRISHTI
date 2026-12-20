@@ -48,7 +48,7 @@ footer{line-height:1.5;font-size:14px} @media(max-width:780px){.grid{grid-templa
 const el=id=>document.getElementById(id)
 let depthView=false
 let mode='fog', current, n=0, compare=false, timer
-const modes={clear:'Clear',fog:'Fog',partial:'Partial cover',glare:'Glare',blocked:'Lens covered',blur:'Blur',stale:'Stale'}
+const modes={clear:'Clear',fog:'Fog',partial:'Partial cover',glare:'Glare',dim:'Dim light',blocked:'Lens covered',blur:'Blur',stale:'Stale'}
 for(const [m,label] of Object.entries(modes)){
  const b=document.createElement('button')
  b.textContent=label;b.onclick=()=>{mode=m;refresh()};b.dataset.mode=m;el('choices').append(b)
@@ -68,7 +68,7 @@ el('baseline').onclick=()=>{depthView=false;compare=!compare;showImage()}
 el('depth').onclick=()=>{compare=false;depthView=!depthView;showImage()}
 const wording={
  check_camera:v=>v.reason+' · '+v.age_seconds+' s old',
- test_haze:v=>'Depth error '+v.depth_error+' vs uniform error '+v.uniform_error,
+ test_haze:v=>(v.lighting?.applied?'Exposure correction ×'+(1/v.lighting.gain).toFixed(2)+' · ':'')+'Depth error '+v.depth_error+' vs uniform error '+v.uniform_error,
  trace_routes:v=>v.buses.length+' buses · '+v.stop_visits+' scheduled stop visits',
  check_alternative:v=>'At half the fitted density the simulation returns '+v.simulated_status+'. This is not a forecast.'
 }
@@ -105,7 +105,7 @@ function refresh(){
  }catch(e){if(seq===n){el('notice').textContent=e.message;el('status').textContent='OFFLINE';el('action').textContent='Evidence unavailable';for(const id of ['bands','trace','impact','planner'])el(id).replaceChildren();current=null;el('scene').removeAttribute('src')}}
  },80)
 }
-el('density').oninput=()=>{mode='fog';refresh()}
+el('density').oninput=()=>{if(!['dim','glare','partial'].includes(mode))mode='fog';refresh()}
 el('review').onclick=async()=>{
  const seq=n;el('review').disabled=true
  try{const a=await post('approve',{incident:current.incident,delay_minutes:Number(el('delay').value)})

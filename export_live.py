@@ -14,7 +14,7 @@ def build():
         indices=np.flatnonzero(mask)
         v=evidence.base[mask].astype(int)
         groups.append(np.column_stack((indices,v)).tolist())
-    cfg={"model":json.loads((ROOT/"camera_model.json").read_text()),
+    cfg={"centers":[float(np.median(z[m])) for m in evidence.groups],"model":json.loads((ROOT/"camera_model.json").read_text()),
          "groups":groups,"reference":png(ref),"routes":CONTRACT["request"]["routes"],
          "depth":png(Image.fromarray(np.rint(z*255).astype("uint8"))),
          "blur":png(simulate(ref,z,"blur",0)),

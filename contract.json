@@ -107,7 +107,7 @@
     "stale",
     "blur",
     "partial",
-    "glare"
+    "glare", "dim"
   ],
   "statuses": [
     "GREEN",
